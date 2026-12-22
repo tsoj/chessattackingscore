@@ -18,7 +18,7 @@ type
     pawnStormsVsKing: int
     centralPawnBreaks: int
     advancedPieces: int
-    rookLifts: int
+    rookInvasions: int
     knightOutposts: int
     rookQueenThreats: int
     bishopQueenThreats: int
@@ -147,11 +147,13 @@ func analyzeCastling(
 
   if isOurTurn:
     usCastledSide = some side
-    if themCastledSide.isSome and usCastledSide != themCastledSide:
-      if not materialBalance.hasWinningAdvantage:
-        stats.oppositeSideCastling = true
   else:
     themCastledSide = some side
+
+  # Counts for both players, no matter who castled first
+  if usCastledSide.isSome and themCastledSide.isSome and usCastledSide != themCastledSide and
+      not materialBalance.hasWinningAdvantage:
+    stats.oppositeSideCastling = true
 
 func analyzeKingProximity(
     position: Position, move: Move, materialBalance: int, stats: var AttackingStats
@@ -218,13 +220,13 @@ func analyzeTacticalMoves(
       if targetRank >= 4:
         inc stats.advancedPieces
 
-    # Rook lifts
+    # Rook invasions (rooks moving from our side to the opponent's home ranks)
     if movingPieceType == rook:
       let
         sourceRank = rankNumber(move.source)
         targetRank = rankNumber(move.target)
       if sourceRank <= 2 and targetRank >= 6:
-        inc stats.rookLifts
+        inc stats.rookInvasions
 
     # Knight outposts
     if movingPieceType == knight:
@@ -233,11 +235,18 @@ func analyzeTacticalMoves(
           not empty(attackMaskPawnCapture(move.target, black) and position[pawn, white]):
         inc stats.knightOutposts
 
+func analyzeF7F2Attacks(
+    position, newPosition: Position, move: Move, stats: var AttackingStats
+) =
   # Only important during opening
-  if numPieces >= 26:
-    # F7/F2 attacks (now always f7 in normalized view)
-    if move.target == f7 or position.attacksFrom(move.target).isSet(f7):
-      inc stats.f7F2Attacks
+  if position.occupancy.countSetBits < 26:
+    return
+
+  let weakSquare = if position.us == white: f7 else: f2
+  # The attacks have to be looked up after the move, when the piece is on its new square
+  if move.target == weakSquare or
+      newPosition.attacksFrom(move.target).isSet(weakSquare):
+    inc stats.f7F2Attacks
 
 func analyzeForcingMoves(
     position: Position, move: Move, materialBalance: int, stats: var AttackingStats
@@ -292,12 +301,11 @@ func analyzeShieldDestruction(
       if position.pieceAt(move.target) == pawn:
         inc stats.shieldDestruction
 
-func analyzeLinePressure(position: Position, stats: var AttackingStats) =
+func analyzeLinePressure(position: Position, us: Color, stats: var AttackingStats) =
   # Checks if sliding pieces are "looking" at the King, even if blocked.
   # This measures "X-Ray" pressure.
   let
-    enemyKingSq = position.kingSquare(position.enemy)
-    us = position.us
+    enemyKingSq = position.kingSquare(us.opposite)
 
     # Rooks and Queens on same Rank or File
     rooksQueens = position[us, rook] or position[us, queen]
@@ -366,6 +374,7 @@ func analyseGame*(game: Game, playerName: string): AttackingStats =
       turn = position.us
       isOurTurn = (turn == playerColor)
       materialBalance = getMaterialBalance(position, playerColor)
+      newPosition = position.doMove(move)
 
     # Handle castling
     analyzeCastling(
@@ -376,7 +385,7 @@ func analyseGame*(game: Game, playerName: string): AttackingStats =
       let movingPieceType = position.pieceAt(move.source)
 
       if movingPieceType == noPiece:
-        position = position.doMove(move)
+        position = newPosition
         continue
 
       # Update sacrifice tracking
@@ -391,14 +400,14 @@ func analyseGame*(game: Game, playerName: string): AttackingStats =
         analyzeCoordinatedAttacks(position, materialBalance, stats)
         analyzeShieldDestruction(position, move, stats)
         analyzeRookOpenFiles(position, move, movingPieceType, stats)
+        analyzeF7F2Attacks(position, newPosition, move, stats)
 
-    let newPosition = position.doMove(move)
     analyzeEarlyQueenExchange(newPosition, (ply div 2) + 1, stats)
 
     if isOurTurn:
       if not hasWinningAdvantage(materialBalance):
         # Analyze pressure in the resulting position
-        analyzeLinePressure(newPosition, stats)
+        analyzeLinePressure(newPosition, playerColor, stats)
       inc stats.totalMoves
 
     position = newPosition
@@ -442,7 +451,7 @@ func getRawFeatureScores*(stats: AttackingStats): array[AttackingFeature, float]
   result[capturesNearKing] = getProximityScore(stats.capturesNearKingDist)
   result[movesNearKing] = getProximityScore(stats.movesNearKingDist)
 
-  if stats.result != Loss:
+  if stats.result in {Win, Draw}:
     result[sacrificeScorePerWinMove] = stats.totalSacrificeScore / stats.totalMoves.float
 
   if stats.result == Win:
@@ -453,7 +462,7 @@ func getRawFeatureScores*(stats: AttackingStats): array[AttackingFeature, float]
   result[centralPawnBreaks] = stats.centralPawnBreaks.float / stats.totalMoves.float
   result[pawnStorms] = stats.pawnStormsVsKing.float / stats.totalMoves.float
   result[advancedPieces] = stats.advancedPieces.float / stats.totalMoves.float
-  result[rookLifts] = stats.rookLifts.float / stats.totalMoves.float
+  result[rookInvasions] = stats.rookInvasions.float / stats.totalMoves.float
   result[knightOutposts] = stats.knightOutposts.float / stats.totalMoves.float
   result[coordinatedAttacks] = stats.coordinatedAttacks.float / stats.totalMoves.float
   result[forcingMoves] = stats.forcingMoves.float / stats.totalMoves.float

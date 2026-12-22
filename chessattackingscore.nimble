@@ -9,7 +9,7 @@ installExt = @["nim"]
 bin = @["chessattackingscore"]
 
 requires "nim >= 2.2.4"
-requires "nimchess >= 0.2.4"
+requires "nimchess >= 0.10.2"
 
 task calcParams, "Calculate normalization and feature weight parameters from PGN files":
   exec "nim r src/calcnorm.nim"

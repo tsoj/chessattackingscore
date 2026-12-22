@@ -13,7 +13,7 @@ type
     movesNearKing
     oppositeSideCastlingGames
     pawnStorms
-    rookLifts
+    rookInvasions
     rookQueenThreats
     sacrificeScorePerWinMove
     shortGameBonusPerWin

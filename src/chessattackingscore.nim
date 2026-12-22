@@ -101,7 +101,7 @@ Options:
   --games=N               Maximum number of games to process
   --min_games=N           Minimum games for a player to be included (default: 10)
   --min_rating=N          Minimum rating for the lower-rated player (default: 0)
-  --top_n=N               Number of top/bottom games to display (default: 10)
+  --top_n=N               Number of top/bottom games to display (default: 1)
   --event_filter=TYPE     Filter games by event types (can be used multiple times)
   --losses                Include games where the player lost (default: only wins)
   --draws                 Include games where the player drew (default: only wins)
@@ -148,9 +148,11 @@ proc processGames(args: AnalysisArgs) =
         echo "Reached game limit of ", args.maxGames
         break
 
-      if not shouldIncludeGame(game, args.minRating, args.eventFilter):
-        if args.minRating > 0:
-          inc gamesFilteredByRating
+      if not shouldIncludeGame(game, args.eventFilter):
+        continue
+
+      if not game.hasMinRating(args.minRating):
+        inc gamesFilteredByRating
         continue
 
       let playersToAnalyze =
@@ -192,6 +194,8 @@ proc processGames(args: AnalysisArgs) =
             (args.lossPgnPath, args.lossThreshold)
           of Draw:
             (args.drawPgnPath, args.drawThreshold)
+          of Unfinished:
+            continue
 
         if outPgnPath.len > 0 and score >= threshold:
           writeGameToPgn(game, score, player, outPgnPath)
@@ -212,6 +216,8 @@ proc processGames(args: AnalysisArgs) =
             inc allPlayerRecords[player].draws
           of Loss:
             inc allPlayerRecords[player].losses
+          of Unfinished:
+            discard
 
           # Save to game list for top_n reporting
           gameScores.add((game, score, player))
@@ -256,7 +262,7 @@ proc processGames(args: AnalysisArgs) =
         scores = allPlayerScores[args.player]
         avgScore = scores.sum / scores.len.float
       echo "\nOverall Stats for ", scores.len, " games:"
-      echo "Average Attacking Score: ", avgScore.formatFloat(ffDecimal, 2), " / 100.0"
+      echo "Average Attacking Score: ", avgScore.formatFloat(ffDecimal, 4), " (from 0 to 1)"
     else:
       # All players mode ranking
       type PlayerResult =
@@ -291,7 +297,12 @@ proc processGames(args: AnalysisArgs) =
     quit(1)
 
 proc main() =
-  let args = parseArguments()
+  let args =
+    try:
+      parseArguments()
+    except ValueError as e:
+      echo "Error: ", e.msg
+      quit(1)
   if args.pgnPath.len == 0:
     echo "Error: --pgn is required\nUse --help for usage information"
     quit(1)

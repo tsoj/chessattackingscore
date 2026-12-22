@@ -16,6 +16,11 @@ nimble calcParams
 nimble build
 ```
 
+### Run tests
+```bash
+nimble test
+```
+
 ## Basic Usage
 
 Analyze aggression for all players in a PGN file:

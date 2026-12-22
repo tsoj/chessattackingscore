@@ -1,4 +1,4 @@
-import std/[os, strutils, sequtils, math, random, strformat, times, options]
+import std/[os, strutils, math, random, strformat, times, options, sets, algorithm]
 import nimchess
 import features, utils, core
 
@@ -14,7 +14,10 @@ proc preprocessGamesFromFolder(
   echo "\nProcessing games from '",
     folderPath, "' with target score ", targetLabel, "..."
 
-  var processedData: seq[GameData] = @[]
+  var
+    processedData: seq[GameData] = @[]
+    seenGames: HashSet[string]
+    numDuplicates = 0
 
   if not dirExists(folderPath):
     echo "Warning: Directory ", folderPath, " does not exist"
@@ -46,6 +49,11 @@ proc preprocessGamesFromFolder(
       if game.shouldIncludeGame and winnerOpt.isSome:
         let winnerPlayerName = winnerOpt.get()
         if winnerPlayerName != "?":
+          # The same game often appears in multiple collections
+          if seenGames.containsOrIncl(game.startPosition.fen & $game.moves):
+            inc numDuplicates
+            continue
+
           let stats = analyseGame(game, winnerPlayerName)
           let rawScores = getRawFeatureScores(stats)
           processedData.add((rawScores, targetLabel))
@@ -54,6 +62,7 @@ proc preprocessGamesFromFolder(
   shuffle(processedData)
 
   echo "Found ", processedData.len, " valid player-perspectives in ", folderPath, "."
+  echo "Skipped ", numDuplicates, " duplicate games."
   return processedData
 
 proc calculateLoss(trainingData: seq[GameData], weights: FeatureWeights): float =
@@ -112,6 +121,16 @@ proc updateWeights(
   for feature in AttackingFeature:
     currentWeights.weights[feature] -= lr * gradient.weights[feature]
 
+proc calculateAuc(normalScores, attackingScores: seq[float]): float =
+  ## Probability that a random attacking game is scored higher than a random normal game.
+  let sortedNormal = normalScores.sorted
+  for score in attackingScores:
+    let
+      numLower = sortedNormal.lowerBound(score)
+      numLowerOrEqual = sortedNormal.upperBound(score)
+    result += (numLower + numLowerOrEqual).float / 2.0
+  result /= normalScores.len.float * attackingScores.len.float
+
 proc evaluatePerformance(
     normalDataset: seq[GameData],
     attackingDataset: seq[GameData],
@@ -133,24 +152,17 @@ proc evaluatePerformance(
 
   echo "\n--- ", datasetName, " Performance ---"
 
-  if normalScores.len > 0:
-    let avgNormal = normalScores.foldl(a + b, 0.0) / normalScores.len.float
-    echo fmt"Average score for 'normal' games:   {avgNormal.formatFloat(ffDecimal, 4)} (Target: {normalTarget})"
-  else:
-    echo "No 'normal' games in this set."
-
-  if attackingScores.len > 0:
-    let avgAttacking = attackingScores.foldl(a + b, 0.0) / attackingScores.len.float
-    echo fmt"Average score for 'attacking' games: {avgAttacking.formatFloat(ffDecimal, 4)} (Target: {attackingTarget})"
-  else:
-    echo "No 'attacking' games in this set."
+  let
+    avgNormal = normalScores.sum / normalScores.len.float
+    avgAttacking = attackingScores.sum / attackingScores.len.float
+    auc = calculateAuc(normalScores, attackingScores)
+  echo fmt"Average score for 'normal' games:    {avgNormal:.4f} (Target: {normalTarget})"
+  echo fmt"Average score for 'attacking' games: {avgAttacking:.4f} (Target: {attackingTarget})"
+  echo fmt"AUC (0.5 is random, 1.0 is perfect): {auc:.4f}"
 
 proc createTrainTestSplit(
     data: seq[GameData], testSplit: float
 ): (seq[GameData], seq[GameData]) =
-  if testSplit == 0.0:
-    return (data, @[])
-
   var data = data
   data.shuffle
 
@@ -196,89 +208,72 @@ const featureWeights* = FeatureWeights(
   except Exception as e:
     echo fmt"Error writing to {filePath}: {e.msg}"
 
-proc main() =
-  const
-    logInterval = 500
-    normalGamesDir = "./data/non_attacking_games"
-    attackingGamesDir = "./data/attacking_games"
-    maxGamesPerClass = 500000
-    maxIterations = 5000
-    testSplit = 0.0
-    learningRate = 0.1
+proc trainWeights(
+    normalTrain, attackingTrain: seq[GameData], maxIterations: int, learningRate: float
+): FeatureWeights =
+  ## Full-batch gradient descent, starting with all weights at zero.
+  const logInterval = 500
 
-  randomize(8767128)
-
-  # Pre-process all data
-  let normalData =
-    preprocessGamesFromFolder(normalGamesDir, normalTarget, maxGamesPerClass)
-  var attackingData =
-    preprocessGamesFromFolder(attackingGamesDir, attackingTarget, maxGamesPerClass)
-
-  # Create train/test splits
-  if testSplit == 0.0:
-    echo "\nNo test set will be created (test_split=0.0). All data will be used for training."
-  else:
-    echo "\nCreating ",
-      int((1.0 - testSplit) * 100), "/", int(testSplit * 100), " train-test splits..."
-
-  let (normalTrain, normalTest) = createTrainTestSplit(normalData, testSplit)
-  let (attackingTrain, attackingTest) = createTrainTestSplit(attackingData, testSplit)
-
-  echo "Training examples: ",
-    normalTrain.len, " normal, ", attackingTrain.len, " attacking"
-  if testSplit > 0.0:
-    echo "Testing examples: ",
-      normalTest.len, " normal, ", attackingTest.len, " attacking"
-  else:
-    echo "Tsting examples:  0 (no test set)"
-
-  doAssert attackingTrain.len > 0,
-    "No attacking training data. Cannot compute attacking-only gradients."
+  doAssert attackingTrain.len > 0, "No attacking training data."
   doAssert normalTrain.len > 0, "No normal training data. Bias cannot be recalibrated."
 
-  # Initialize optimizer with all weights set to 1.0
-  var
-    currentWeights: FeatureWeights
-    runningLoss = 0.0
-
-  # Training loop
-  echo "\nStarting attacking-only full-batch gradient descent with ",
+  echo "\nTraining on ",
+    normalTrain.len, " normal and ", attackingTrain.len, " attacking games with ",
     maxIterations, " iterations..."
-  if normalTrain.len > 0:
-    echo "Bias is recalibrated each iteration so mean 'normal' prediction is ",
-      normalTarget.formatFloat(ffDecimal, 3)
 
+  var runningLoss = 0.0
   for iteration in 1 .. maxIterations:
     var currentTrain = normalTrain
     currentTrain.shuffle
     currentTrain.setLen min(currentTrain.len, attackingTrain.len)
     currentTrain.add attackingTrain
 
-    let gradient = calculateGradient(currentWeights, currentTrain)
-    updateWeights(currentWeights, gradient, learningRate)
-    calibrateBiasForNormalMean(currentWeights, normalTrain)
+    let gradient = calculateGradient(result, currentTrain)
+    updateWeights(result, gradient, learningRate)
+    # Keeps the mean prediction for normal games at `normalTarget`
+    calibrateBiasForNormalMean(result, normalTrain)
 
-    let currentLoss = calculateLoss(currentTrain, currentWeights)
-    runningLoss += currentLoss
+    runningLoss += calculateLoss(currentTrain, result)
 
-    if iteration mod logInterval == 0 or iteration == maxIterations:
+    if iteration mod logInterval == 0:
       echo "Iteration ",
-        iteration,
-        ", Loss: ",
-        formatFloat(runningLoss / logInterval.float, ffDecimal, 6)
+        iteration, ", Loss: ", formatFloat(runningLoss / logInterval.float, ffDecimal, 6)
       runningLoss = 0.0
 
-  echo "\n\n--- Optimization Complete ---"
+proc main() =
+  const
+    normalGamesDir = "./data/non_attacking_games"
+    attackingGamesDir = "./data/attacking_games"
+    maxGamesPerClass = 500000
+    maxIterations = 5000
+    testSplit = 0.2
+    learningRate = 0.1
 
-  # Write to file
-  writeFeatureWeightsFile(currentWeights)
+  randomize(8767128)
 
-  echo "\nOptimized feature weights have been written to src/paramfeatures.nim"
+  # Pre-process all data
+  let
+    normalData =
+      preprocessGamesFromFolder(normalGamesDir, normalTarget, maxGamesPerClass)
+    attackingData =
+      preprocessGamesFromFolder(attackingGamesDir, attackingTarget, maxGamesPerClass)
 
-  # Evaluate final model
-  evaluatePerformance(normalTrain, attackingTrain, currentWeights, "Training Set")
-  if testSplit > 0.0:
-    evaluatePerformance(normalTest, attackingTest, currentWeights, "Test Set")
+  # Measure how well the features generalize to games not used for training
+  echo "\n--- Evaluating with ", int(testSplit * 100), "% held-out games ---"
+  let
+    (normalTrain, normalTest) = createTrainTestSplit(normalData, testSplit)
+    (attackingTrain, attackingTest) = createTrainTestSplit(attackingData, testSplit)
+    splitWeights =
+      trainWeights(normalTrain, attackingTrain, maxIterations, learningRate)
+  evaluatePerformance(normalTrain, attackingTrain, splitWeights, "Training Set")
+  evaluatePerformance(normalTest, attackingTest, splitWeights, "Test Set")
+
+  # The final weights use all available data
+  echo "\n--- Training final weights on all games ---"
+  let finalWeights =
+    trainWeights(normalData, attackingData, maxIterations, learningRate)
+  writeFeatureWeightsFile(finalWeights)
+  evaluatePerformance(normalData, attackingData, finalWeights, "All Games")
 
 when isMainModule:
   main()

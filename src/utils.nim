@@ -2,6 +2,7 @@ import std/[strutils, options, strformat]
 import nimchess
 
 type GameResult* = enum
+  Unfinished
   Loss
   Draw
   Win
@@ -9,15 +10,16 @@ type GameResult* = enum
 func resultForPlayer*(game: Game, playerName: string): GameResult =
   let playerColor =
     if game.headers.getOrDefault("White") == playerName: white else: black
-  let isDraw = game.headers.getOrDefault("Result") == "1/2-1/2"
 
-  if isDraw:
+  case game.headers.getOrDefault("Result")
+  of "1/2-1/2":
     Draw
-  elif game.headers.getOrDefault("Result") ==
-      (if playerColor == white: "1-0" else: "0-1"):
-    Win
+  of "1-0":
+    if playerColor == white: Win else: Loss
+  of "0-1":
+    if playerColor == black: Win else: Loss
   else:
-    Loss
+    Unfinished
 
 func getWinner*(game: Game): Option[string] =
   let res = game.headers.getOrDefault("Result")
@@ -27,9 +29,19 @@ func getWinner*(game: Game): Option[string] =
     return some(game.headers.getOrDefault("Black", "?"))
   return none(string)
 
-func shouldIncludeGame*(
-    game: Game, minRating: int = 0, eventFilter: seq[string] = @[]
-): bool =
+func hasMinRating*(game: Game, minRating: int): bool =
+  ## Checks that both players are rated at least `minRating`.
+  if minRating <= 0:
+    return true
+  try:
+    let
+      whiteElo = parseInt(game.headers.getOrDefault("WhiteElo", "0"))
+      blackElo = parseInt(game.headers.getOrDefault("BlackElo", "0"))
+    min(whiteElo, blackElo) >= minRating
+  except ValueError:
+    false
+
+func shouldIncludeGame*(game: Game, eventFilter: seq[string] = @[]): bool =
   # Apply event filter if specified
   if eventFilter.len > 0:
     let event = game.headers.getOrDefault("Event", "").toLower()
@@ -52,19 +64,6 @@ func shouldIncludeGame*(
 
   if "?" in [whitePlayer, blackPlayer]:
     return false
-
-  # Filter by minimum rating
-  if minRating > 0:
-    try:
-      let
-        whiteElo = parseInt(game.headers.getOrDefault("WhiteElo", "0"))
-        blackElo = parseInt(game.headers.getOrDefault("BlackElo", "0"))
-        minElo = min(whiteElo, blackElo)
-
-      if minElo < minRating:
-        return false
-    except ValueError:
-      return false
 
   return true
 

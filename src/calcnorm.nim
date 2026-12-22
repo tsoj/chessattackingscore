@@ -32,7 +32,10 @@ proc collectRawScores(
         echo &"\nReached game limit of {maxGames}."
         break
 
-      if not shouldIncludeGame(game, minRating):
+      if not shouldIncludeGame(game):
+        continue
+
+      if not game.hasMinRating(minRating):
         inc gamesFilteredByRating
         continue
 
@@ -165,7 +168,7 @@ proc main() =
     # Write to file
     writeNormalizationParamsFile(normalizationParams)
 
-    echo "\nNormalization parameters have been written to src/paramnorm.nim"
+    echo "\nNormalization parameters have been written to src/norms.nim"
   except Exception as e:
     echo fmt"Error: {e.msg}"
     quit(1)
