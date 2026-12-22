@@ -1,4 +1,4 @@
-import std/[algorithm, math, os, parseopt, sequtils, strformat, strutils, tables]
+import std/[algorithm, math, os, parseopt, sequtils, strformat, strutils, sugar, tables]
 import nimchess
 import core, model
 
@@ -204,14 +204,15 @@ proc main() =
     except ValueError as e:
       quit("Error: " & e.msg)
 
-  let games = args.scoreGames.sortedByIt(-it.score)
+  var games = args.scoreGames
+  games.sort((a, b) => cmp(b.score, a.score))
   if games.len == 0:
     echo "No matching games found"
     return
 
   let numShown = min(args.topN, games.len)
   printGames("Most Aggressive", games[0 ..< numShown])
-  printGames("Least Aggressive", games.reversed[0 ..< numShown])
+  printGames("Least Aggressive", games[^numShown .. ^1].reversed)
 
   if args.player.len > 0:
     let mean = games.mapIt(it.score).sum / games.len.float

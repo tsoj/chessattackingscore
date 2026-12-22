@@ -26,7 +26,7 @@ func staticExchange(position: Position, target: Square, attacker: Color): int =
   ## Material that `attacker` wins by starting a capture sequence on `target`, if both
   ## sides always capture with their least valuable piece. Ignores pins and x-ray attacks.
   let targetPiece = position.pieceAt(target)
-  if targetPiece in [noPiece, king]:
+  if targetPiece in [noPiece, king] or empty(position.attackers(attacker, target)):
     return 0
 
   var attackerValues: array[Color, seq[int]]
@@ -34,9 +34,6 @@ func staticExchange(position: Position, target: Square, attacker: Color): int =
     for square in position.attackers(color, target):
       attackerValues[color].add pieceValues[position.pieceAt(square)]
     attackerValues[color].sort
-
-  if attackerValues[attacker].len == 0:
-    return 0
 
   var
     gains = @[pieceValues[targetPiece]]
@@ -138,7 +135,8 @@ func addPieceOffers(
     if squareDistance(move.target, position.kingSquare(us.opposite)) <= 2:
       values[pieceOffersNearKing] += 1
 
-  for square in newPosition[us] and not (newPosition[pawn] or newPosition[king]):
+  # Other pieces aren't valuable enough
+  for square in newPosition[us] and (newPosition[rook] or newPosition[queen]):
     if square.lossOn >= minBigHangingValue:
       values[bigHangingPieces] += 1
       break
