@@ -1,279 +1,301 @@
-import std/[os, strutils, math, random, strformat, times, options, sets, algorithm]
-import nimchess
-import features, utils, core
+## Calculates the model parameters from the games in `data/` and writes them to `src/model.nim`.
 
-type GameData = tuple[rawScores: array[AttackingFeature, float], targetLabel: float]
+import std/[algorithm, math, options, os, sequtils, sets, strformat, strutils, tables]
+import nimchess
+import core
 
 const
+  modelPath = "src/model.nim"
+  onlineGamesDir = "data/non_attacking_games"
+  otbGamesDir = "data/otb_games"
+  attackingGamesDir = "data/attacking_games"
+
   attackingTarget = 1.0
   normalTarget = 0.5
 
-proc preprocessGamesFromFolder(
-    folderPath: string, targetLabel: float, maxGamesPerClass: int
-): seq[GameData] =
-  echo "\nProcessing games from '",
-    folderPath, "' with target score ", targetLabel, "..."
+  # The test games are only used to measure how well the features work for unknown players
+  # and collections. Don't use the test results to choose features, otherwise they stop
+  # being a fair measurement.
+  testPlayers = [
+    "blackburne", "caruana", "euwe", "gelfand", "ivanchuk", "kamsky", "karjakin",
+    "lasker", "mamedyarov", "morozevich", "nakamura", "short", "steinitz", "tarrasch",
+  ]
+  testCollections = [
+    "Attacking Manual 1 Jacob Aagaard.pgn",
+    "Best Attacking games book by Naidistsch.pgn",
+    "attacking masterpieces and related.pgn",
+  ]
+  onlineTestInterval = 5
 
-  var
-    processedData: seq[GameData] = @[]
-    seenGames: HashSet[string]
-    numDuplicates = 0
+  numFeatures = AttackingFeature.high.ord + 1
+  numParams = numFeatures + 1 # including the bias
 
-  if not dirExists(folderPath):
-    echo "Warning: Directory ", folderPath, " does not exist"
-    return processedData
+type
+  WonGame = object
+    values: FeatureValues
+    winner: string
+    numPlies: int
+    isTest: bool
 
-  var pgnFiles: seq[string] = @[]
-  for file in walkDir(folderPath):
-    if file.kind == pcFile and file.path.endsWith(".pgn"):
-      pgnFiles.add(file.path)
+  Params = array[numParams, float]
 
-  if pgnFiles.len == 0:
-    echo "Warning: No .pgn files found in ", folderPath
-    return processedData
+# --- Loading Games ---
+func surname(name: string): string =
+  ## Handles both "Mikhail Tal" and "Tal, Mikhail".
+  if ',' in name:
+    name.split(',')[0].strip.toLowerAscii
+  else:
+    name.splitWhitespace[^1].toLowerAscii
 
-  # let isAttackingSet = (targetLabel == 1.0)
+func gameKey(game: Game): string =
+  ## The same game sometimes has a different ending in another collection, so only the
+  ## beginning is used to find duplicates.
+  let moves = game.moves
+  game.startPosition.fen & $moves[0 ..< min(40, moves.len)]
 
-  for pgnPath in pgnFiles:
-    if processedData.len >= maxGamesPerClass:
-      echo "\nReached max_games_per_class limit of ", maxGamesPerClass, " for this set."
-      break
+func hasTestPlayer(game: Game): bool =
+  [white, black].anyIt(game.playerName(it).surname in testPlayers)
 
-    echo "path: ", pgnPath
-    for game in readPgnFileIter(pgnPath):
-      if processedData.len >= maxGamesPerClass:
-        break
+iterator wonGames(folder: string): (string, Game) =
+  let paths = toSeq(walkFiles(folder / "*.pgn")).sorted
+  doAssert paths.len > 0, "No PGN files in " & folder
+  for path in paths:
+    for game in readPgnFileIter(path):
+      if game.shouldIncludeGame and game.winner.isSome:
+        yield (path.extractFilename, game)
 
-      let winnerOpt = getWinner(game)
+func toWonGame(game: Game, isTest: bool): WonGame =
+  let winner = game.winner.get
+  WonGame(
+    values: game.featureValues(winner),
+    winner: game.playerName(winner).surname,
+    numPlies: game.moves.len,
+    isTest: isTest,
+  )
 
-      if game.shouldIncludeGame and winnerOpt.isSome:
-        let winnerPlayerName = winnerOpt.get()
-        if winnerPlayerName != "?":
-          # The same game often appears in multiple collections
-          if seenGames.containsOrIncl(game.startPosition.fen & $game.moves):
-            inc numDuplicates
-            continue
+proc loadAttackingGames(): OrderedTable[string, WonGame] =
+  for collection in testCollections:
+    doAssert fileExists(attackingGamesDir / collection), collection & " is missing"
 
-          let stats = analyseGame(game, winnerPlayerName)
-          let rawScores = getRawFeatureScores(stats)
-          processedData.add((rawScores, targetLabel))
-
-  # Shuffle the data
-  shuffle(processedData)
-
-  echo "Found ", processedData.len, " valid player-perspectives in ", folderPath, "."
-  echo "Skipped ", numDuplicates, " duplicate games."
-  return processedData
-
-proc calculateLoss(trainingData: seq[GameData], weights: FeatureWeights): float =
-  var totalError = 0.0
-
-  for data in trainingData:
-    let predictedScore = getAttackingScore(data.rawScores, weights)
-    totalError += (predictedScore - data.targetLabel) ^ 2
-
-  return totalError / trainingData.len.float
-
-proc calculateGradient(
-    weights: FeatureWeights, trainingData: seq[GameData]
-): FeatureWeights =
-  if trainingData.len == 0:
-    return
-  let invCount = 1.0 / trainingData.len.float
-
-  for data in trainingData:
-    let normalizedScores = getNormalizedFeatureScores(data.rawScores)
-    var linearScore = 0.0
-    for feature in AttackingFeature:
-      linearScore += weights.weights[feature] * normalizedScores[feature]
-
-    let predicted = 1.0 / (1.0 + exp(-linearScore))
-    let error = predicted - data.targetLabel
-    let dLossDz = 2.0 * error * predicted * (1.0 - predicted)
-
-    for feature in AttackingFeature:
-      result.weights[feature] += dLossDz * normalizedScores[feature]
-
-  for feature in AttackingFeature:
-    result.weights[feature] *= invCount
-
-proc calibrateBiasForNormalMean(
-    weights: var FeatureWeights,
-    normalData: seq[GameData],
-    targetMean: float = normalTarget,
-) =
-  ## Adjusts only `weights[bias]` so mean prediction on `normalData` equals `targetMean`.
-  doAssert normalData.len > 0
-
-  # Calculate current mean prediction
-  var currentMean = 0.0
-  for data in normalData:
-    currentMean += getAttackingScore(data.rawScores, weights)
-  currentMean /= normalData.len.float
-
-  # Simple iterative adjustment
-  let error = targetMean - currentMean
-  weights.bias += error * 2.0 # Scale factor to speed up convergence
-
-proc updateWeights(
-    currentWeights: var FeatureWeights, gradient: FeatureWeights, lr: float
-) =
-  for feature in AttackingFeature:
-    currentWeights.weights[feature] -= lr * gradient.weights[feature]
-
-proc calculateAuc(normalScores, attackingScores: seq[float]): float =
-  ## Probability that a random attacking game is scored higher than a random normal game.
-  let sortedNormal = normalScores.sorted
-  for score in attackingScores:
+  for (collection, game) in wonGames(attackingGamesDir):
     let
-      numLower = sortedNormal.lowerBound(score)
-      numLowerOrEqual = sortedNormal.upperBound(score)
-    result += (numLower + numLowerOrEqual).float / 2.0
-  result /= normalScores.len.float * attackingScores.len.float
+      key = game.gameKey
+      isTest = collection in testCollections or game.hasTestPlayer
+    if key in result:
+      result[key].isTest = result[key].isTest or isTest
+    else:
+      result[key] = game.toWonGame(isTest)
 
-proc evaluatePerformance(
-    normalDataset: seq[GameData],
-    attackingDataset: seq[GameData],
-    weights: FeatureWeights,
-    datasetName: string,
-) =
-  doAssert normalDataset.len > 0 and attackingDataset.len > 0
+proc loadNormalGames(
+    folder: string,
+    attackingGames: OrderedTable[string, WonGame],
+    isTest: proc(game: Game, index: int): bool,
+): seq[WonGame] =
+  var seenGames: HashSet[string]
+  for (_, game) in wonGames(folder):
+    let key = game.gameKey
+    if key notin attackingGames and not seenGames.containsOrIncl(key):
+      result.add game.toWonGame(isTest(game, result.len))
 
-  var normalScores: seq[float] = @[]
-  var attackingScores: seq[float] = @[]
+# --- Training ---
+func dot(a, b: Params): float =
+  for i in 0 ..< numParams:
+    result += a[i] * b[i]
 
-  for data in normalDataset:
-    let score = getAttackingScore(data.rawScores, weights)
-    normalScores.add(score)
+func sigmoid(x: float): float =
+  1.0 / (1.0 + exp(-x))
 
-  for data in attackingDataset:
-    let score = getAttackingScore(data.rawScores, weights)
-    attackingScores.add(score)
+func solve(matrix: array[numParams, Params], vector: Params): Params =
+  ## Solves `matrix * result = vector` using Gaussian elimination.
+  var
+    m = matrix
+    v = vector
+  for col in 0 ..< numParams:
+    let pivot = (col ..< numParams).toSeq.sortedByIt(-abs(m[it][col]))[0]
+    swap m[col], m[pivot]
+    swap v[col], v[pivot]
+    doAssert abs(m[col][col]) > 1e-12, "A feature is redundant"
+    for row in col + 1 ..< numParams:
+      let factor = m[row][col] / m[col][col]
+      for i in col ..< numParams:
+        m[row][i] -= factor * m[col][i]
+      v[row] -= factor * v[col]
+  for row in countdown(numParams - 1, 0):
+    result[row] = v[row]
+    for i in row + 1 ..< numParams:
+      result[row] -= m[row][i] * result[i]
+    result[row] /= m[row][row]
 
-  echo "\n--- ", datasetName, " Performance ---"
+func calibratedBias(params: Params, normalInputs: seq[Params]): float =
+  ## The bias for which the mean prediction for normal games is `normalTarget`.
+  var
+    params = params
+    lower = -50.0
+    upper = 50.0
+  for _ in 0 ..< 50:
+    params[^1] = (lower + upper) / 2
+    if normalInputs.mapIt(sigmoid(params.dot it)).sum <
+        normalTarget * normalInputs.len.float:
+      lower = params[^1]
+    else:
+      upper = params[^1]
+  params[^1]
+
+func train(normalGames, attackingGames: seq[WonGame]): Model =
+  ## Logistic regression using Newton's method. Both classes have the same total weight.
+  for feature in AttackingFeature:
+    let
+      values = normalGames.mapIt(it.values[feature])
+      mean = values.sum / values.len.float
+      variance = values.mapIt((it - mean) ^ 2).sum / values.len.float
+    doAssert variance > 0, $feature & " is constant"
+    result.params[feature] = (mean: mean, std: sqrt(variance), weight: 0.0)
+
+  func toInputs(games: seq[WonGame], model: Model): seq[Params] =
+    for game in games:
+      var input: Params
+      for feature, value in game.values.normalized(model):
+        input[feature.ord] = value
+      input[^1] = 1.0
+      result.add input
 
   let
-    avgNormal = normalScores.sum / normalScores.len.float
-    avgAttacking = attackingScores.sum / attackingScores.len.float
-    auc = calculateAuc(normalScores, attackingScores)
-  echo fmt"Average score for 'normal' games:    {avgNormal:.4f} (Target: {normalTarget})"
-  echo fmt"Average score for 'attacking' games: {avgAttacking:.4f} (Target: {attackingTarget})"
-  echo fmt"AUC (0.5 is random, 1.0 is perfect): {auc:.4f}"
+    normalInputs = normalGames.toInputs(result)
+    attackingInputs = attackingGames.toInputs(result)
+  var params: Params
 
-proc createTrainTestSplit(
-    data: seq[GameData], testSplit: float
-): (seq[GameData], seq[GameData]) =
-  var data = data
-  data.shuffle
+  for _ in 0 ..< 15:
+    var
+      gradient: Params
+      hessian: array[numParams, Params]
+    for (inputs, target) in [
+      (normalInputs, normalTarget), (attackingInputs, attackingTarget)
+    ]:
+      for input in inputs:
+        let
+          prediction = sigmoid(params.dot input)
+          error = (prediction - target) / inputs.len.float
+          curvature = prediction * (1.0 - prediction) / inputs.len.float
+        for i in 0 ..< numParams:
+          gradient[i] += error * input[i]
+          for j in 0 ..< numParams:
+            hessian[i][j] += curvature * input[i] * input[j]
 
-  let splitIdx = int(data.len.float * (1.0 - testSplit))
-  let trainData = data[0 ..< splitIdx]
-  let testData = data[splitIdx ..^ 1]
-  return (trainData, testData)
+    let step = solve(hessian, gradient)
+    for i in 0 ..< numParams:
+      params[i] -= step[i]
 
-proc writeFeatureWeightsFile(weights: FeatureWeights) =
-  ##[
-  Write the feature weights directly to the source file.
-  ]##
-  let filePath = "src/weights.nim"
+  for feature in AttackingFeature:
+    result.params[feature].weight = params[feature.ord]
+  result.bias = params.calibratedBias(normalInputs)
 
-  var content =
-    fmt"""##[
-Feature weights for chess attacking score calculation.
-These weights determine the relative importance of each attacking feature.
+# --- Evaluation ---
+func calculateAuc(normalScores, attackingScores: seq[float]): float =
+  ## Probability that a random attacking game has a higher score than a random normal game.
+  let normalScores = normalScores.sorted
+  for score in attackingScores:
+    result += (normalScores.lowerBound(score) + normalScores.upperBound(score)) / 2
+  result /= normalScores.len.float * attackingScores.len.float
 
-This file is automatically updated by the tuneweights.nim script on {now().utc}.
-]##
+func groupedAuc[T](
+    normalGames, attackingGames: seq[WonGame],
+    model: Model,
+    group: proc(game: WonGame): T {.noSideEffect.},
+): float =
+  ## AUC when only comparing games in the same group.
+  func groupedScores(games: seq[WonGame]): Table[T, seq[float]] =
+    for game in games:
+      result.mgetOrPut(group(game), @[]).add(
+        game.values.normalized(model).attackingScore(model)
+      )
+
+  let normalScores = normalGames.groupedScores
+  var numCompared = 0
+  for key, scores in attackingGames.groupedScores:
+    # Smaller groups don't allow a meaningful comparison
+    if normalScores.getOrDefault(key).len >= 20:
+      result += calculateAuc(normalScores[key], scores) * scores.len.float
+      numCompared += scores.len
+  doAssert numCompared > 0, "No group has enough games"
+  result /= numCompared.float
+
+proc evaluate(onlineGames, otbGames, attackingGames: seq[WonGame], model: Model) =
+  let
+    sortedPlies = attackingGames.mapIt(it.numPlies).sorted
+    # Ten groups with the same number of attacking games
+    lengthLimits = (1 .. 9).toSeq.mapIt(sortedPlies[it * sortedPlies.len div 10])
+
+  func everyGame(game: WonGame): int =
+    0
+  func samePlayer(game: WonGame): string =
+    game.winner
+  func similarLength(game: WonGame): int =
+    lengthLimits.upperBound(game.numPlies)
+
+  template auc(normalGames, group: untyped): float =
+    groupedAuc(normalGames, attackingGames, model, group)
+
+  echo fmt"Games: {attackingGames.len} attacking, {otbGames.len} over-the-board, {onlineGames.len} online"
+  echo "Probability that an attacking game gets a higher score than ..."
+  echo fmt"  an over-the-board game:                    {auc(otbGames, everyGame):.4f}"
+  echo fmt"  an over-the-board game of the same player: {auc(otbGames, samePlayer):.4f}"
+  echo fmt"  an over-the-board game of similar length:  {auc(otbGames, similarLength):.4f}"
+  echo fmt"  an online game:                            {auc(onlineGames, everyGame):.4f}"
+
+proc writeModel(model: Model) =
+  var content = """
+## Generated by tuneweights.nim, run `nimble calcParams` to update it.
 
 import features
 
-const featureWeights* = FeatureWeights(
-  weights: [
+const attackingModel* = Model(
+  params: [
 """
-
-  for feature in AttackingFeature:
-    content.add(fmt"    {feature}: {weights.weights[feature]:.6f}," & "\n")
-
-  content.add(
-    fmt"""
-  ],
-  bias: {weights.bias:.6f},
-)
-"""
-  )
-
-  try:
-    writeFile(filePath, content)
-    echo fmt"Successfully updated {filePath}"
-  except Exception as e:
-    echo fmt"Error writing to {filePath}: {e.msg}"
-
-proc trainWeights(
-    normalTrain, attackingTrain: seq[GameData], maxIterations: int, learningRate: float
-): FeatureWeights =
-  ## Full-batch gradient descent, starting with all weights at zero.
-  const logInterval = 500
-
-  doAssert attackingTrain.len > 0, "No attacking training data."
-  doAssert normalTrain.len > 0, "No normal training data. Bias cannot be recalibrated."
-
-  echo "\nTraining on ",
-    normalTrain.len, " normal and ", attackingTrain.len, " attacking games with ",
-    maxIterations, " iterations..."
-
-  var runningLoss = 0.0
-  for iteration in 1 .. maxIterations:
-    var currentTrain = normalTrain
-    currentTrain.shuffle
-    currentTrain.setLen min(currentTrain.len, attackingTrain.len)
-    currentTrain.add attackingTrain
-
-    let gradient = calculateGradient(result, currentTrain)
-    updateWeights(result, gradient, learningRate)
-    # Keeps the mean prediction for normal games at `normalTarget`
-    calibrateBiasForNormalMean(result, normalTrain)
-
-    runningLoss += calculateLoss(currentTrain, result)
-
-    if iteration mod logInterval == 0:
-      echo "Iteration ",
-        iteration, ", Loss: ", formatFloat(runningLoss / logInterval.float, ffDecimal, 6)
-      runningLoss = 0.0
+  for feature, param in model.params:
+    content &=
+      &"    {feature}: (mean: {param.mean:.6f}, std: {param.std:.6f}, weight: {param.weight:.6f}),\n"
+  content &= &"  ],\n  bias: {model.bias:.6f},\n)\n"
+  writeFile(modelPath, content)
 
 proc main() =
-  const
-    normalGamesDir = "./data/non_attacking_games"
-    attackingGamesDir = "./data/attacking_games"
-    maxGamesPerClass = 500000
-    maxIterations = 5000
-    testSplit = 0.2
-    learningRate = 0.1
+  doAssert dirExists(otbGamesDir), "Run `nimble downloadData` first"
 
-  randomize(8767128)
-
-  # Pre-process all data
+  echo "Loading games..."
   let
-    normalData =
-      preprocessGamesFromFolder(normalGamesDir, normalTarget, maxGamesPerClass)
-    attackingData =
-      preprocessGamesFromFolder(attackingGamesDir, attackingTarget, maxGamesPerClass)
+    attackingTable = loadAttackingGames()
+    attackingGames = attackingTable.values.toSeq
+    onlineGames = loadNormalGames(
+      onlineGamesDir,
+      attackingTable,
+      proc(game: Game, index: int): bool =
+        index mod onlineTestInterval == 0,
+    )
+    otbGames = loadNormalGames(
+      otbGamesDir,
+      attackingTable,
+      proc(game: Game, index: int): bool =
+        game.hasTestPlayer,
+    )
 
-  # Measure how well the features generalize to games not used for training
-  echo "\n--- Evaluating with ", int(testSplit * 100), "% held-out games ---"
-  let
-    (normalTrain, normalTest) = createTrainTestSplit(normalData, testSplit)
-    (attackingTrain, attackingTest) = createTrainTestSplit(attackingData, testSplit)
-    splitWeights =
-      trainWeights(normalTrain, attackingTrain, maxIterations, learningRate)
-  evaluatePerformance(normalTrain, attackingTrain, splitWeights, "Training Set")
-  evaluatePerformance(normalTest, attackingTest, splitWeights, "Test Set")
+  func select(games: seq[WonGame], isTest: bool): seq[WonGame] =
+    games.filterIt(it.isTest == isTest)
 
-  # The final weights use all available data
-  echo "\n--- Training final weights on all games ---"
-  let finalWeights =
-    trainWeights(normalData, attackingData, maxIterations, learningRate)
-  writeFeatureWeightsFile(finalWeights)
-  evaluatePerformance(normalData, attackingData, finalWeights, "All Games")
+  let trainModel = train(
+    onlineGames.select(isTest = false) & otbGames.select(isTest = false),
+    attackingGames.select(isTest = false),
+  )
+  for isTest in [false, true]:
+    echo if isTest: "\n--- Test Games ---" else: "\n--- Training Games ---"
+    evaluate(
+      onlineGames.select(isTest),
+      otbGames.select(isTest),
+      attackingGames.select(isTest),
+      trainModel,
+    )
+
+  # The final model uses all available games
+  writeModel(train(onlineGames & otbGames, attackingGames))
+  echo "\nUpdated ", modelPath
 
 when isMainModule:
   main()

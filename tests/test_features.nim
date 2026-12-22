@@ -1,91 +1,122 @@
-import std/[unittest, strformat]
+import std/[strformat, unittest]
 import nimchess
-import core, utils
+import core, model
 
-func testGame(moves: string, gameResult = "1-0", headers = ""): string =
-  &"""[Event "Test"]
+proc testGame(moves: string, gameResult = "1-0", headers = ""): Game =
+  let games = readPgnFromString(
+    &"""[Event "Test"]
 [White "W"]
 [Black "B"]
 [Result "{gameResult}"]
 {headers}
 {moves} {gameResult}
 """
-
-proc scores(moves, player: string, gameResult = "1-0"): array[AttackingFeature, float] =
-  let games = readPgnFromString(testGame(moves, gameResult))
+  )
   doAssert games.len == 1
-  getRawFeatureScores(analyseGame(games[0], player))
+  games[0]
+
+proc values(moves: string, player: Color): FeatureValues =
+  moves.testGame.featureValues(player)
 
 suite "Features":
-  test "king line pressure is credited to the attacking player":
-    # White queen on the e-file, facing the black king on e8, after 3 of 4 moves
-    const moves = "1. e4 e5 2. Qe2 a6 3. a3 a5 4. a4"
-    check scores(moves, "W")[kingLinePressure] == 3 / 4
-    check scores(moves, "B")[kingLinePressure] == 0.0
+  test "king pressure":
+    # Bc4 attacks f7, then Qh5 attacks f7 as well
+    let features = values("1. e4 a6 2. Bc4 a5 3. Qh5", white)
+    check features[kingZoneAttackers] == (0 + 1 + 2) / 3
+    # e4, c4 and h5 are four, four and three king steps away from e8
+    check features[distanceToKing] == (4 + 4 + 3) / 3
+    # All squares around the king are occupied by black pieces
+    check features[kingEscapeSquares] == 0.0
 
-  test "king line pressure works for black":
-    const moves = "1. e4 e5 2. a3 Qe7 3. a4 a6"
-    check scores(moves, "W", "0-1")[kingLinePressure] == 0.0
-    check scores(moves, "B", "0-1")[kingLinePressure] == 2 / 3
+  test "king escape squares are empty and not attacked":
+    # e7 is empty after 1... e5
+    check values("1. e4 e5 2. a3", white)[kingEscapeSquares] == (0 + 1) / 2
+    # The knight on g6 attacks e7
+    check values("1. e4 e5 2. Nf3 a6 3. Nxe5 a5 4. Ng6", white)[kingEscapeSquares] ==
+      (0 + 1 + 1 + 0) / 4
 
-  test "f7/f2 attacks count when a piece attacks the square from its new position":
-    const whiteAttacks = "1. e4 e5 2. Bc4 a6 3. a3"
-    check scores(whiteAttacks, "W")[f7F2Attacks] == 1 / 3
-    check scores(whiteAttacks, "B")[f7F2Attacks] == 0.0
+  test "the same moves have the same values for both colors":
+    let
+      whiteValues = values("1. e4 a6 2. Bc4 a5 3. Qh5 h6", white)
+      blackValues = values("1. a3 e5 2. a4 Bc5 3. h3 Qh4", black)
+    for feature in [kingZoneAttackers, distanceToKing, pawnStorms, rookQueenThreats]:
+      check whiteValues[feature] == blackValues[feature]
 
-    const blackAttacks = "1. e4 e5 2. a3 Bc5 3. a4 a6"
-    check scores(blackAttacks, "W")[f7F2Attacks] == 0.0
-    check scores(blackAttacks, "B")[f7F2Attacks] == 1 / 3
+  test "piece offers":
+    # Gives up a bishop for a pawn next to the king
+    let bishop = values("1. e4 e5 2. Bc4 a6 3. Bxf7+ Kxf7 4. a3", white)
+    check bishop[pieceOffers] == 1.0
+    check bishop[pieceOffersNearKing] == 1.0
+    check bishop[bigHangingPieces] == 0.0
 
-  test "f7/f2 attacks count captures on the square":
-    # Bc4 attacks f7, Bxf7+ captures on it
-    check scores("1. e4 e5 2. Bc4 a6 3. Bxf7+", "W")[f7F2Attacks] == 2 / 3
+    let queen = values("1. e4 e5 2. Qh5 Nc6 3. Qxe5+ Be7 4. Qe6", white)
+    check queen[pieceOffers] == 2.0
+    check queen[bigHangingPieces] == 2.0
 
-  test "opposite side castling counts for both players in either order":
+  test "pieces that hang after moving another piece":
+    # The queen on h5 is attacked by the pawn on g6
+    let features = values("1. e4 e5 2. Qh5 g6 3. a3", white)
+    check features[pieceOffers] == 0.0
+    check features[bigHangingPieces] == 1.0
+
+  test "captures and trades that don't lose material aren't piece offers":
+    # e5 isn't defended
+    check values("1. e4 e5 2. Nf3 Nf6 3. Nxe5", white)[pieceOffers] == 0.0
+    # The knight on d4 is attacked by a knight, but defended by the queen
+    check values("1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4", white)[pieceOffers] == 0.0
+
+  test "lasting material deficits":
+    # The balance before each move is 0, 0, 0, -2, -2 with pawns and 0, 0, 0, -3, -3 without
+    let features = values("1. e4 e5 2. Bc4 a6 3. Bxf7+ Kxf7 4. a3 a5 5. a4", white)
+    check features[movesDown] == 1 / 5
+    check features[movesDownInOfficers] == 1 / 5
+    check features[worstMaterialBalance] == -2.0
+    check features[finalMaterialBalance] == -2.0
+
+  test "unfinished exchanges aren't lasting material deficits":
+    let features = values("1. e4 d5 2. exd5 Qxd5 3. a3 a6", black)
+    check features[worstMaterialBalance] == 0.0
+    check features[movesDown] == 0.0
+
+  test "final position":
+    let features =
+      values("1. e4 d5 2. exd5 Qxd5 3. Nc3 Qe5+ 4. Qe2 Qxe2+ 5. Bxe2", white)
+    check features[piecesAtEnd] == 28.0
+    check features[officersAtEnd] == 12.0
+    check features[queensAtEnd] == 0.0
+    check features[earlyQueenExchange] == 1.0
+
+suite "Scores":
+  test "blunders in lost games don't count as sacrifices":
     const
-      whiteFirst = "1. e4 d5 2. Nf3 Nc6 3. Be2 Bg4 4. O-O Qd6 5. a3 O-O-O"
-      blackFirst = "1. e4 d5 2. Nf3 Nc6 3. Be2 Bg4 4. a3 Qd6 5. a4 O-O-O 6. O-O"
-    for moves in [whiteFirst, blackFirst]:
-      for player in ["W", "B"]:
-        check scores(moves, player)[oppositeSideCastlingGames] == 1.0
+      sacrifice = "1. e4 e5 2. Bc4 a6 3. Bxf7+ Kxf7 4. a3 a5 5. a4"
+      noSacrifice = "1. e4 e5 2. Bc4 a6 3. a3 a5 4. a4"
+    proc score(moves, gameResult: string): float =
+      moves.testGame(gameResult).attackingScore(white, attackingModel)
 
-  test "same side castling is not opposite side castling":
-    const moves = "1. e4 e5 2. Nf3 Nf6 3. Be2 Be7 4. O-O O-O"
-    for player in ["W", "B"]:
-      check scores(moves, player)[oppositeSideCastlingGames] == 0.0
-
-  test "rook invasions count rooks moving to the opponent's home ranks":
-    # The rook starts on the fourth rank, so it was already advanced
-    check scores("1. a4 b5 2. axb5 a5 3. b6 a4 4. Rxa4 Bb7 5. Rxa8", "W")[
-      rookInvasions
-    ] == 0.0
-    # 5. Rxa7 goes from the first to the seventh rank
-    check scores("1. a4 b5 2. axb5 a6 3. bxa6 Nc6 4. a7 Rxa7 5. Rxa7", "W")[
-      rookInvasions
-    ] == 1 / 5
-    # A rook that only moves to the third rank doesn't count
-    check scores("1. a4 a5 2. Ra3 b6 3. Rh3 b5", "W")[rookInvasions] == 0.0
+    check score(sacrifice, "1-0") > score(noSacrifice, "1-0")
+    check score(sacrifice, "1-0") > score(sacrifice, "0-1")
 
 suite "Games":
-  test "result for player":
+  test "results":
     for (gameResult, white, black) in [
       ("1-0", Win, Loss),
       ("0-1", Loss, Win),
       ("1/2-1/2", Draw, Draw),
       ("*", Unfinished, Unfinished),
     ]:
-      let game = readPgnFromString(testGame("1. e4 e5", gameResult))[0]
-      check resultForPlayer(game, "W") == white
-      check resultForPlayer(game, "B") == black
+      let game = testGame("1. e4 e5", gameResult)
+      check game.resultFor(Color.white) == white
+      check game.resultFor(Color.black) == black
 
-  test "minimum rating applies to the lower rated player":
-    const elos = "[WhiteElo \"2400\"]\n[BlackElo \"2300\"]\n"
-    let game = readPgnFromString(testGame("1. e4 e5", headers = elos))[0]
-    check game.hasMinRating(0)
+  test "minimum rating":
+    let game =
+      testGame("1. e4 e5", headers = "[WhiteElo \"2400\"]\n[BlackElo \"2300\"]\n")
     check game.hasMinRating(2300)
     check not game.hasMinRating(2301)
+    check testGame("1. e4 e5").hasMinRating(0)
+    check not testGame("1. e4 e5").hasMinRating(1)
 
-  test "minimum rating rejects games without ratings":
-    let game = readPgnFromString(testGame("1. e4 e5"))[0]
-    check game.hasMinRating(0)
-    check not game.hasMinRating(1)
+  test "games in which a player didn't move are excluded":
+    check testGame("1. e4 e5").shouldIncludeGame
+    check not testGame("1. e4").shouldIncludeGame

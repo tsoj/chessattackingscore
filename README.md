@@ -6,8 +6,9 @@ A tool to analyze PGNs and score players for attacking style
 
 Note: Prebuild binaries can be found on the [release page](https://github.com/tsoj/chessattackingscore/releases).
 
-### Optional: Retune normalization and feature weights:
+### Optional: Retune the model parameters
 ```bash
+nimble downloadData # only needed once
 nimble calcParams
 ```
 

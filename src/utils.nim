@@ -1,4 +1,4 @@
-import std/[strutils, options, strformat]
+import std/[options, strformat, strutils]
 import nimchess
 
 type GameResult* = enum
@@ -7,74 +7,54 @@ type GameResult* = enum
   Draw
   Win
 
-func resultForPlayer*(game: Game, playerName: string): GameResult =
-  let playerColor =
-    if game.headers.getOrDefault("White") == playerName: white else: black
+func playerName*(game: Game, player: Color): string =
+  game.headers.getOrDefault(if player == white: "White" else: "Black", "?")
 
+func winner*(game: Game): Option[Color] =
   case game.headers.getOrDefault("Result")
-  of "1/2-1/2":
-    Draw
   of "1-0":
-    if playerColor == white: Win else: Loss
+    some white
   of "0-1":
-    if playerColor == black: Win else: Loss
+    some black
+  else:
+    none Color
+
+func resultFor*(game: Game, player: Color): GameResult =
+  if game.winner.isSome:
+    if game.winner.get == player: Win else: Loss
+  elif game.headers.getOrDefault("Result") == "1/2-1/2":
+    Draw
   else:
     Unfinished
 
-func getWinner*(game: Game): Option[string] =
-  let res = game.headers.getOrDefault("Result")
-  if res == "1-0":
-    return some(game.headers.getOrDefault("White", "?"))
-  elif res == "0-1":
-    return some(game.headers.getOrDefault("Black", "?"))
-  return none(string)
-
 func hasMinRating*(game: Game, minRating: int): bool =
   ## Checks that both players are rated at least `minRating`.
-  if minRating <= 0:
-    return true
-  try:
-    let
-      whiteElo = parseInt(game.headers.getOrDefault("WhiteElo", "0"))
-      blackElo = parseInt(game.headers.getOrDefault("BlackElo", "0"))
-    min(whiteElo, blackElo) >= minRating
-  except ValueError:
-    false
-
-func shouldIncludeGame*(game: Game, eventFilter: seq[string] = @[]): bool =
-  # Apply event filter if specified
-  if eventFilter.len > 0:
-    let event = game.headers.getOrDefault("Event", "").toLower()
-    var found = false
-    for filter in eventFilter:
-      if filter.toLower() in event:
-        found = true
-        break
-    if not found:
+  ## Missing or invalid ratings count as 0.
+  for header in ["WhiteElo", "BlackElo"]:
+    let rating =
+      try:
+        game.headers.getOrDefault(header, "0").parseInt
+      except ValueError:
+        0
+    if rating < minRating:
       return false
+  true
 
-  # Check player names
-  let
-    termination = game.headers.getOrDefault("Termination", "").toLower()
-    whitePlayer = game.headers.getOrDefault("White", "?")
-    blackPlayer = game.headers.getOrDefault("Black", "?")
+func shouldIncludeGame*(game: Game): bool =
+  ## Excludes games that were lost on time, that have unknown players, or in which
+  ## not both players made a move.
+  for player in [white, black]:
+    if game.playerName(player).strip in ["", "?"]:
+      return false
+  "time forfeit" notin game.headers.getOrDefault("Termination").toLowerAscii and
+    game.annotatedMoves.len >= 2
 
-  if "time forfeit" in termination:
-    return false
+proc appendToPgn*(game: Game, score: float, player: Color, path: string) =
+  var game = game
+  game.headers["AttackingPlayer"] = game.playerName(player)
+  game.headers["AttackingScore"] = fmt"{score:.6f}"
 
-  if "?" in [whitePlayer, blackPlayer]:
-    return false
-
-  return true
-
-proc writeGameToPgn*(game: Game, score: float, player: string, path: string) =
-  let f = open(path, fmAppend)
+  let file = open(path, fmAppend)
   defer:
-    f.close()
-
-  var gameWithNewHeaders = game
-  gameWithNewHeaders.headers["AttackingPlayer"] = player
-  gameWithNewHeaders.headers["AttackingScore"] = fmt"{score:.6f}"
-
-  f.writeLine gameWithNewHeaders.toPgnString
-  f.writeLine("")
+    file.close()
+  file.writeLine game.toPgnString & "\n"

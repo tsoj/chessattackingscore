@@ -11,7 +11,8 @@ bin = @["chessattackingscore"]
 requires "nim >= 2.2.4"
 requires "nimchess >= 0.10.2"
 
-task calcParams, "Calculate normalization and feature weight parameters from PGN files":
-  exec "nim r src/calcnorm.nim"
+task downloadData, "Download over-the-board games that are needed for calcParams":
+  exec "scripts/download_otb_games.sh"
+
+task calcParams, "Calculate the model parameters from the PGN files":
   exec "nim r src/tuneweights.nim"
-  echo "Done"

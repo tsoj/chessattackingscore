@@ -1,96 +1,10 @@
-import std/[os, tables, sequtils, strutils, math, algorithm, parseopt, strformat, sugar]
+import std/[algorithm, math, os, parseopt, sequtils, strformat, strutils, tables]
 import nimchess
-import utils, core
+import core, model
 
-export nimchess, core
+export nimchess, core, model
 
-#----------- CLI -----------#
-
-type AnalysisArgs = object
-  pgnPath: string
-  player: string
-  maxGames: int
-  minGames: int
-  minRating: int
-  topN: int
-  eventFilter: seq[string]
-  includeLosses: bool
-  includeDraws: bool
-  winPgnPath: string
-  lossPgnPath: string
-  drawPgnPath: string
-  winThreshold: float
-  lossThreshold: float
-  drawThreshold: float
-
-proc parseArguments(): AnalysisArgs =
-  result = AnalysisArgs(
-    pgnPath: "",
-    player: "",
-    maxGames: 0,
-    minGames: 10,
-    minRating: 0,
-    topN: 1,
-    eventFilter: @[],
-    includeLosses: false,
-    includeDraws: false,
-    winPgnPath: "",
-    lossPgnPath: "",
-    drawPgnPath: "",
-    winThreshold: 0.7,
-    lossThreshold: 0.7,
-    drawThreshold: 0.7,
-  )
-
-  var p = initOptParser()
-  while true:
-    p.next()
-    case p.kind
-    of cmdEnd:
-      break
-    of cmdShortOption, cmdLongOption:
-      case p.key
-      of "pgn":
-        result.pgnPath = p.val
-      of "player":
-        result.player = p.val
-      of "games":
-        result.maxGames = p.val.parseInt
-      of "min_games", "min-games":
-        result.minGames = p.val.parseInt
-      of "min_rating", "min-rating":
-        result.minRating = p.val.parseInt
-      of "top_n", "top-n":
-        result.topN = p.val.parseInt
-      of "event_filter", "event-filter":
-        result.eventFilter.add(p.val)
-      of "losses":
-        result.includeLosses = true
-      of "draws":
-        result.includeDraws = true
-      of "win_pgn", "win-pgn":
-        result.winPgnPath = p.val
-      of "loss_pgn", "loss-pgn":
-        result.lossPgnPath = p.val
-      of "draw_pgn", "draw-pgn":
-        result.drawPgnPath = p.val
-      of "win_threshold", "win-threshold":
-        result.winThreshold = p.val.parseFloat
-      of "loss_threshold", "loss-threshold":
-        result.lossThreshold = p.val.parseFloat
-      of "draw_threshold", "draw-threshold":
-        result.drawThreshold = p.val.parseFloat
-      of "output_pgn", "output-pgn":
-        # Legacy support
-        result.winPgnPath = p.val
-      of "save_threshold", "save-threshold":
-        # Legacy support
-        let val = p.val.parseFloat
-        result.winThreshold = val
-        result.lossThreshold = val
-        result.drawThreshold = val
-      of "help", "h":
-        echo """
+const helpText = """
 A tool to analyze PGNs and score players for attacking style
 
 Usage: chessattackingscore [options]
@@ -118,201 +32,193 @@ Examples:
   chessattackingscore --pgn=games.pgn --min_rating=2400 --top_n=5
   chessattackingscore --pgn=games.pgn --win_pgn=aggressive_wins.pgn --win_threshold=0.8
 """
-        quit(0)
-      else:
-        echo "Unknown option: ", p.key
-        quit(1)
-    of cmdArgument:
-      echo "Unexpected argument: ", p.key
-      quit(1)
 
-proc processGames(args: AnalysisArgs) =
-  var
-    allPlayerScores = initTable[string, seq[float]]()
-    allPlayerRecords = initTable[string, tuple[wins: int, draws: int, losses: int]]()
-    gameScores: seq[(Game, float, string)] = @[] # (Game, Score, Player)
-    gamesProcessed = 0
-    gamesFilteredByRating = 0
-    gamesSaved = 0
+type
+  Args = object
+    pgnPath: string
+    player: string
+    maxGames = int.high
+    minGames = 10
+    minRating = 0
+    topN = 1
+    eventFilters: seq[string]
+    includedResults = {Win}
+    outputPaths: array[GameResult, string]
+    thresholds: array[GameResult, float] = [0.7, 0.7, 0.7, 0.7]
 
-  let isSinglePlayer = args.player.len > 0
+  ScoredGame = object
+    game: Game
+    player: string
+    result: GameResult
+    score: float
 
-  echo if isSinglePlayer:
-    fmt"Analyzing games for player '{args.player}'..."
-  else:
-    "Analyzing all players..."
+proc parseArgs(): Args =
+  result = Args()
+  for kind, key, val in getopt():
+    if kind == cmdArgument:
+      raise newException(ValueError, "Unexpected argument: " & key)
 
-  try:
-    for game in readPgnFileIter(args.pgnPath):
-      if args.maxGames > 0 and gamesProcessed >= args.maxGames:
-        echo "Reached game limit of ", args.maxGames
-        break
-
-      if not shouldIncludeGame(game, args.eventFilter):
-        continue
-
-      if not game.hasMinRating(args.minRating):
-        inc gamesFilteredByRating
-        continue
-
-      let playersToAnalyze =
-        if isSinglePlayer:
-          let
-            white = game.headers.getOrDefault("White", "?")
-            black = game.headers.getOrDefault("Black", "?")
-          if args.player == white or args.player == black:
-            @[args.player]
-          else:
-            @[]
-        else:
-          let
-            white = game.headers.getOrDefault("White", "?")
-            black = game.headers.getOrDefault("Black", "?")
-          @[white, black]
-
-      for player in playersToAnalyze:
-        if "?" in player:
-          continue
-
-        let res = resultForPlayer(game, player)
-
-        # Apply result filter
-        if res == Loss and not (args.includeLosses or args.lossPgnPath.len > 0):
-          continue
-        if res == Draw and not (args.includeDraws or args.drawPgnPath.len > 0):
-          continue
-
-        let stats = analyseGame(game, player)
-        let score = getAttackingScore(stats)
-
-        # PGN Writing
-        let (outPgnPath, threshold) =
-          case res
-          of Win:
-            (args.winPgnPath, args.winThreshold)
-          of Loss:
-            (args.lossPgnPath, args.lossThreshold)
-          of Draw:
-            (args.drawPgnPath, args.drawThreshold)
-          of Unfinished:
-            continue
-
-        if outPgnPath.len > 0 and score >= threshold:
-          writeGameToPgn(game, score, player, outPgnPath)
-          inc gamesSaved
-
-        # Collect stats
-        if res == Win or (res == Loss and args.includeLosses) or
-            (res == Draw and args.includeDraws):
-          if not allPlayerScores.hasKey(player):
-            allPlayerScores[player] = @[]
-            allPlayerRecords[player] = (0, 0, 0)
-
-          allPlayerScores[player].add(score)
-          case res
-          of Win:
-            inc allPlayerRecords[player].wins
-          of Draw:
-            inc allPlayerRecords[player].draws
-          of Loss:
-            inc allPlayerRecords[player].losses
-          of Unfinished:
-            discard
-
-          # Save to game list for top_n reporting
-          gameScores.add((game, score, player))
-
-      inc gamesProcessed
-      if gamesProcessed mod 1000 == 0:
-        stdout.write(&"\rProcessed {gamesProcessed} games...")
-        stdout.flushFile()
-
-    echo "\n--- Analysis Complete ---"
-    if gamesFilteredByRating > 0:
-      echo "Filtered out ", gamesFilteredByRating, " games due to rating requirements."
-
-    if gamesSaved > 0:
-      echo "Total games saved to PGN files: ", gamesSaved
-
-    # Top and Least aggressive games
-    if gameScores.len > 0:
-      gameScores.sort((a, b) => cmp(b[1], a[1]))
-
-      echo "\n--- Top ", min(args.topN, gameScores.len), " Most Aggressive Games ---"
-      for i in 0 ..< min(args.topN, gameScores.len):
-        let (game, score, player) = gameScores[i]
-        echo "-".repeat(50)
-        echo fmt"""Score: {score.formatFloat(ffDecimal, 2)} - {game.headers.getOrDefault("Site", "?")} - {player}"""
-        echo fmt"""White: {game.headers.getOrDefault("White", "?")}, Black: {game.headers.getOrDefault("Black", "?")}"""
-        echo game.toPgnString()
-
-      echo "\n--- Top ", min(args.topN, gameScores.len), " Least Aggressive Games ---"
-      for i in 0 ..< min(args.topN, gameScores.len):
-        let (game, score, player) = gameScores[gameScores.len - 1 - i]
-        echo "-".repeat(50)
-        echo fmt"""Score: {score.formatFloat(ffDecimal, 2)} - {game.headers.getOrDefault("Site", "?")} - {player}"""
-        echo fmt"""White: {game.headers.getOrDefault("White", "?")}, Black: {game.headers.getOrDefault("Black", "?")}"""
-        echo game.toPgnString()
-
-    if isSinglePlayer:
-      if not allPlayerScores.hasKey(args.player):
-        echo "No games found for player '", args.player, "'"
-        return
-      let
-        scores = allPlayerScores[args.player]
-        avgScore = scores.sum / scores.len.float
-      echo "\nOverall Stats for ", scores.len, " games:"
-      echo "Average Attacking Score: ", avgScore.formatFloat(ffDecimal, 4), " (from 0 to 1)"
+    case key.replace('-', '_')
+    of "pgn":
+      result.pgnPath = val
+    of "player":
+      result.player = val
+    of "games":
+      result.maxGames = val.parseInt
+    of "min_games":
+      result.minGames = val.parseInt
+    of "min_rating":
+      result.minRating = val.parseInt
+    of "top_n":
+      result.topN = val.parseInt
+    of "event_filter":
+      result.eventFilters.add val.toLowerAscii
+    of "losses":
+      result.includedResults.incl Loss
+    of "draws":
+      result.includedResults.incl Draw
+    of "win_pgn", "output_pgn": # output_pgn is the old name
+      result.outputPaths[Win] = val
+    of "loss_pgn":
+      result.outputPaths[Loss] = val
+    of "draw_pgn":
+      result.outputPaths[Draw] = val
+    of "win_threshold":
+      result.thresholds[Win] = val.parseFloat
+    of "loss_threshold":
+      result.thresholds[Loss] = val.parseFloat
+    of "draw_threshold":
+      result.thresholds[Draw] = val.parseFloat
+    of "save_threshold": # old option that applies to all results
+      for threshold in result.thresholds.mitems:
+        threshold = val.parseFloat
+    of "help", "h":
+      echo helpText
+      quit(0)
     else:
-      # All players mode ranking
-      type PlayerResult =
-        tuple[player: string, score: float, stdev: float, numGames: int, record: string]
+      raise newException(ValueError, "Unknown option: " & key)
 
-      var playerResults: seq[PlayerResult] = @[]
+  if result.pgnPath.len == 0:
+    raise
+      newException(ValueError, "--pgn is required, use --help for usage information")
+  if not fileExists(result.pgnPath):
+    raise newException(ValueError, "File doesn't exist: " & result.pgnPath)
+  for path in result.outputPaths:
+    if path.len > 0 and fileExists(path):
+      raise newException(ValueError, "File already exists: " & path)
 
-      for player, scores in allPlayerScores.pairs:
-        if scores.len >= args.minGames:
-          let
-            numGames = scores.len
-            mean = scores.sum / numGames.float
-            stdev =
-              sqrt(scores.mapIt((it - mean) ^ 2).sum / max(1, (numGames - 1)).float)
-            rec = allPlayerRecords[player]
-            recordStr = $rec.wins & " / " & $rec.draws & " / " & $rec.losses
-          playerResults.add((player, mean, stdev, numGames, recordStr))
+proc scoreGames(args: Args): seq[ScoredGame] =
+  ## Also saves the games that are aggressive enough to the output files.
+  var numProcessed, numFilteredByRating, numSaved = 0
 
-      if playerResults.len == 0:
-        echo "No players found with at least ", args.minGames, " games."
-      else:
-        playerResults.sort((a, b) => cmp(b.score, a.score))
-        echo "\nAttacking ranking for ",
-          playerResults.len, " players with at least ", args.minGames, " games:"
-        echo "-".repeat(110)
-        echo fmt"""{"Rank":<5} {"Player":<30} {"Agg. Score":<15} {"StdDev":<15} {"Games":<10} {"Record (W/D/L)":<20}"""
-        echo "-".repeat(110)
-        for i, res in playerResults.pairs:
-          echo fmt"""{$(i + 1):<5} {res.player:<30} {res.score.formatFloat(ffDecimal, 4):<15} {res.stdev.formatFloat(ffDecimal, 4):<15} {$(res.numGames):<10} {res.record:<20}"""
-  except IOError as e:
-    echo "Error: ", e.msg
-    quit(1)
+  for game in readPgnFileIter(args.pgnPath):
+    if numProcessed >= args.maxGames:
+      echo "Reached game limit of ", args.maxGames
+      break
+
+    let event = game.headers.getOrDefault("Event").toLowerAscii
+    if not game.shouldIncludeGame or
+        (args.eventFilters.len > 0 and not args.eventFilters.anyIt(it in event)):
+      continue
+    if not game.hasMinRating(args.minRating):
+      inc numFilteredByRating
+      continue
+
+    for player in [white, black]:
+      let
+        name = game.playerName(player)
+        gameResult = game.resultFor(player)
+        outputPath = args.outputPaths[gameResult]
+        isIncluded = gameResult in args.includedResults
+      if (args.player.len > 0 and name != args.player) or
+          not (isIncluded or outputPath.len > 0):
+        continue
+
+      let score = game.attackingScore(player, attackingModel)
+      if outputPath.len > 0 and score >= args.thresholds[gameResult]:
+        game.appendToPgn(score, player, outputPath)
+        inc numSaved
+      if isIncluded:
+        result.add ScoredGame(
+          game: game, player: name, result: gameResult, score: score
+        )
+
+    inc numProcessed
+    if numProcessed mod 1000 == 0:
+      stdout.write(&"\rProcessed {numProcessed} games...")
+      stdout.flushFile()
+
+  echo "\n--- Analysis Complete ---"
+  if numFilteredByRating > 0:
+    echo "Filtered out ", numFilteredByRating, " games due to rating requirements."
+  if numSaved > 0:
+    echo "Total games saved to PGN files: ", numSaved
+
+proc printGames(title: string, games: openArray[ScoredGame]) =
+  echo &"\n--- Top {games.len} {title} Games ---"
+  for scored in games:
+    let site = scored.game.headers.getOrDefault("Site", "?")
+    echo "-".repeat(50)
+    echo fmt"Score: {scored.score:.2f} - {site} - {scored.player}"
+    echo fmt"White: {scored.game.playerName(white)}, Black: {scored.game.playerName(black)}"
+    echo scored.game.toPgnString
+
+proc printRanking(games: seq[ScoredGame], minGames: int) =
+  type PlayerStats = object
+    name: string
+    scores: seq[float]
+    results: CountTable[GameResult]
+
+  func mean(stats: PlayerStats): float =
+    stats.scores.sum / stats.scores.len.float
+
+  func stdDev(stats: PlayerStats): float =
+    let mean = stats.mean
+    sqrt(stats.scores.mapIt((it - mean) ^ 2).sum / max(1, stats.scores.len - 1).float)
+
+  var statsByName: Table[string, PlayerStats]
+  for scored in games:
+    let stats =
+      addr statsByName.mgetOrPut(scored.player, PlayerStats(name: scored.player))
+    stats.scores.add scored.score
+    stats.results.inc scored.result
+
+  let ranking =
+    statsByName.values.toSeq.filterIt(it.scores.len >= minGames).sortedByIt(-it.mean)
+  if ranking.len == 0:
+    echo "No players found with at least ", minGames, " games."
+    return
+
+  echo &"\nAttacking ranking for {ranking.len} players with at least {minGames} games:"
+  echo "-".repeat(110)
+  echo fmt"""{"Rank":<5} {"Player":<30} {"Agg. Score":<15} {"StdDev":<15} {"Games":<10} Record (W/D/L)"""
+  echo "-".repeat(110)
+  for i, stats in ranking:
+    let record = [Win, Draw, Loss].mapIt($stats.results.getOrDefault(it)).join(" / ")
+    echo fmt"{i + 1:<5} {stats.name:<30} {stats.mean:<15.4f} {stats.stdDev:<15.4f} {stats.scores.len:<10} {record}"
 
 proc main() =
   let args =
     try:
-      parseArguments()
+      parseArgs()
     except ValueError as e:
-      echo "Error: ", e.msg
-      quit(1)
-  if args.pgnPath.len == 0:
-    echo "Error: --pgn is required\nUse --help for usage information"
-    quit(1)
+      quit("Error: " & e.msg)
 
-  for outFile in [args.winPgnPath, args.lossPgnPath, args.drawPgnPath]:
-    if outFile.len > 0 and fileExists(outFile):
-      echo "Error: File already exists: ", outfile
-      quit(1)
+  let games = args.scoreGames.sortedByIt(-it.score)
+  if games.len == 0:
+    echo "No matching games found"
+    return
 
-  processGames(args)
+  let numShown = min(args.topN, games.len)
+  printGames("Most Aggressive", games[0 ..< numShown])
+  printGames("Least Aggressive", games.reversed[0 ..< numShown])
+
+  if args.player.len > 0:
+    let mean = games.mapIt(it.score).sum / games.len.float
+    echo &"\nOverall Stats for {games.len} games:"
+    echo fmt"Average Attacking Score: {mean:.4f} (from 0 to 1)"
+  else:
+    printRanking(games, args.minGames)
 
 when isMainModule:
   main()

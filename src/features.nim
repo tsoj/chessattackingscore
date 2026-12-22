@@ -1,27 +1,34 @@
 type
   AttackingFeature* = enum
-    advancedPieces
-    bishopQueenThreats
-    capturesNearKing
-    centralPawnBreaks
+    # Attacking moves
     checks
-    coordinatedAttacks
-    f7F2Attacks
     forcingMoves
-    forfeitedCastlingGames
-    knightOutposts
-    movesNearKing
-    oppositeSideCastlingGames
     pawnStorms
-    rookInvasions
     rookQueenThreats
-    sacrificeScorePerWinMove
-    shortGameBonusPerWin
-    shieldDestruction
-    kingLinePressure
-    rookOpenFileAttacks
+    # King pressure
+    coordinatedAttacks
+    kingZoneAttackers
+    kingEscapeSquares
+    distanceToKing
+    # Sacrifices
+    pieceOffers
+    pieceOffersNearKing
+    bigHangingPieces
+    movesDown
+    movesDownInOfficers
+    worstMaterialBalance
+    # End of the game
+    finalMaterialBalance
     earlyQueenExchange
+    piecesAtEnd
+    officersAtEnd
+    queensAtEnd
 
-  FeatureWeights* = object
-    weights*: array[AttackingFeature, float]
+  FeatureValues* = array[AttackingFeature, float]
+
+  Model* = object
+    params*: array[AttackingFeature, tuple[mean, std, weight: float]]
     bias*: float
+
+const sacrificeFeatures* = {pieceOffers .. finalMaterialBalance}
+  ## In lost games these measure blunders instead of sacrifices.
