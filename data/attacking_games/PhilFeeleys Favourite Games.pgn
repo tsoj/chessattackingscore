@@ -432,47 +432,6 @@ resigned, for, after 25...Bxc5+, he loses at least the
 Bishop. Rightfully, this game was awarded the first brilliancy
 prize.} 1-0
 
-[Event "Turin Olympiad"]
-[Site "Turin ITA"]
-[Date "2006.06.03"]
-[EventDate "2006.05.21"]
-[Round "12"]
-[Result "1-0"]
-[White "Pascal Charbonneau"]
-[Black "Viswanathan Anand"]
-[ECO "B44"]
-[WhiteElo "2510"]
-[BlackElo "2803"]
-[PlyCount "85"]
-
-1. e4 c5 2. Nf3 e6 3. d4 cxd4 4. Nxd4 Nc6 5. Nb5 d6 6. c4 Nf6
-7. N1c3 a6 8. Na3 Be7 9. Be2 O-O 10. O-O b6 11. Bf4 Bb7
-12. Qd2 Ne5 13. f3 Qc7 14. Rac1 Rac8 15. Rfd1 Qb8 16. Kh1 Rfe8
-17. Bf1 Kh8 18. Be3 Ba8 19. Bg1 Rg8 20. Qe3 Ned7 21. Nab1 g5
-22. Nd2 Bd8 23. b4 Bc7 24. Qe1 Rg6 25. Bd3 Ne5 26. Be2 Rcg8
-27. Be3 Rh6 28. Nf1 Rgg6 29. Qd2 Qg8 30. a4 Bb7 31. c5 dxc5
-32. bxc5 bxc5 33. Rb1 Bc6 34. Bxc5 g4 35. f4 g3 36. fxe5 Nxe4
-37. Nxe4 Bxe4 38. Bd3 Bxg2+ 39. Qxg2 gxh2 40. Bxg6 Rxg6
-41. Ng3 Rxg3 42. Qe4 Rg4 43. Be7 1-0
-
-[Event "Turin Olympiad"]
-[Site "Turin ITA"]
-[Date "2006.05.28"]
-[EventDate "2006.05.21"]
-[Round "7"]
-[Result "0-1"]
-[White "Ivan Sokolov"]
-[Black "Levon Aronian"]
-[ECO "E34"]
-[WhiteElo "2676"]
-[BlackElo "2756"]
-[PlyCount "38"]
-
-1. d4 Nf6 2. c4 e6 3. Nc3 Bb4 4. Qc2 d5 5. cxd5 exd5 6. Bg5 c5
-7. dxc5 h6 8. Bh4 g5 9. Bg3 Ne4 10. Bxb8 Qf6 11. Bg3 Nxc3
-12. a3 Bf5 13. Qd2 Ba5 14. b4 Ne4 15. Qc1 Rc8 16. Ra2 Rxc5
-17. Qa1 Qc6 18. Qe5+ Kd8 19. Qxh8+ Kd7 0-1
-
 [Event "Paris"]
 [Site "Paris FRA"]
 [Date "1858.??.??"]
@@ -739,33 +698,6 @@ Rab8 27. h4 Rb3 28. Kf2 Bxc3 29. bxc3 Rxc3 30. Qa2 Rxe3
 Qe5+ 36. Kf2 c3 37. Nf3 Qc5+ 38. Kg3 c2 39. Rc1 Bd3 40. a5 Qe3
 41. Qa1 e5 42. Kh2 Qf4+ 43. Kg1 Rb8 44. Ne1 Rb1 0-1
 
-[Event "Linares"]
-[Site "Linares ESP"]
-[Date "2009.02.19"]
-[EventDate "?"]
-[Round "1"]
-[Result "1-0"]
-[White "Viswanathan Anand"]
-[Black "Teimour Radjabov"]
-[ECO "B33"]
-[WhiteElo "2791"]
-[BlackElo "2760"]
-[PlyCount "121"]
-
-1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 e5 6. Ndb5
-d6 7. Bg5 a6 8. Na3 b5 9. Bxf6 gxf6 10. Nd5 Bg7 11. Bd3 Ne7
-12. Nxe7 Qxe7 13. O-O O-O 14. c4 f5 15. Qf3 d5 16. cxd5 fxe4
-17. Bxe4 Rb8 18. Rfd1 f5 19. d6 Qf6 20. Bc6 Be6 21. Bd5 Rbd8
-22. Qb3 Bf7 23. Nc2 Rxd6 24. Bxf7+ Rxf7 25. Rxd6 Qxd6 26. Ne3
-f4 27. Rd1 Qg6 28. Nd5 Bf8 29. f3 Kh8 30. Nc3 Rg7 31. Rd2 Bc5+
-32. Kf1 Bd4 33. Ne4 Rc7 34. Rc2 Rc6 35. Qd3 Kg7 36. b3 h6
-37. g4 fxg3 38. hxg3 Qe6 39. Kg2 Qc8 40. Rxc6 Qxc6 41. Qd2 Qe6
-42. g4 Qc6 43. Ng3 Kh7 44. Nf5 Bb6 45. Qd3 Kh8 46. Qe2 Bc7
-47. Qd2 Kh7 48. Ne7 Qc5 49. Qd3+ Kh8 50. Qd7 e4 51. Qe8+ Kg7
-52. Nf5+ Kf6 53. Qxe4 Bb6 54. Kh3 h5 55. g5+ Kxg5 56. Ne7 Kf6
-57. Nd5+ Kg7 58. Qe5+ Kh6 59. Qf6+ Kh7 60. Qf7+ Kh6 61. Ne7
-1-0
-
 [Event "FIDE GP"]
 [Site "Dubai UAE"]
 [Date "2002.04.07"]
@@ -841,36 +773,6 @@ Kh2 88. Rh4+ Kg2 89. Qg4+ Qg3+ 1/2-1/2
 b1=Q+ 27. Kxb1 Rb8+ 28. Kc1 fxe4 29. Qc2 Rf8 30. Qa4+ Kf7
 31. Nxf8+ Kxf8 32. Qa7 Qf4+ 33. Rd2 Rc8 34. Qd4 Bf6 35. Qd5
 Qf1+ 0-1
-
-[Event "Frankfurt-West Masters"]
-[Site "Frankfurt GER"]
-[Date "1999.06.30"]
-[EventDate "?"]
-[Round "5"]
-[Result "0-1"]
-[White "Alexander Morozevich"]
-[Black "Veselin Topalov"]
-[ECO "B80"]
-[WhiteElo "2723"]
-[BlackElo "2700"]
-[PlyCount "149"]
-
-1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f3 e6
-7. Be3 b5 8. g4 h6 9. Qd2 Nbd7 10. O-O-O Bb7 11. Bd3 Rc8
-12. Kb1 Ne5 13. Rhe1 Nfd7 14. f4 Nc4 15. Qe2 Nxe3 16. Qxe3 b4
-17. Nd5 g5 18. Nf5 Rg8 19. Qa7 Nc5 20. Bxa6 Bxa6 21. e5 dxe5
-22. Nde7 Qxe7 23. Nxe7 Bxe7 24. Rxe5 gxf4 25. Rxc5 Bxc5
-26. Qxa6 Ke7 27. Qb7+ Kf6 28. Rd7 Rcf8 29. h3 h5 30. Qc7 Be3
-31. Qd6 hxg4 32. hxg4 Rh8 33. Qe7+ Kg6 34. a4 bxa3 35. g5 Kf5
-36. Qf6+ Kg4 37. Rd1 Rhg8 38. Qh6 Rb8 39. b3 Rxg5 40. Qh1 Rbg8
-41. Ka2 Kf5 42. Rd7 Kg6 43. Qe4+ Kf6 44. Qb4 Rg2 45. Qe7+ Ke5
-46. Rc7 f5 47. Rc6 R8g6 48. Kxa3 f3 49. Qc7+ Kf6 50. Qd8+ Ke5
-51. Qh8+ Kf4 52. Qh4+ R2g4 53. Rc4+ Ke5 54. Qh8+ Rg7 55. Rxg4
-fxg4 56. Qxg7+ Kf4 57. Qf6+ Kg3 58. Qxe6 Bc5+ 59. b4 f2
-60. Qf5 Bd6 61. Kb3 Bf4 62. Qd3+ Kg2 63. Qe2 g3 64. b5 Kg1
-65. Qg4 f1=Q 66. c4 Qd3+ 67. Kb4 Bd2+ 68. Kc5 g2 69. b6 Be3+
-70. Kc6 Bxb6 71. Kxb6 Kf2 72. Qf4+ Qf3 73. Qd4+ Qe3 74. Qxe3+
-Kxe3 75. c5 0-1
 
 [Event "Wch U16 Girls"]
 [Site "Rio Gallegos ARG"]
@@ -1119,36 +1021,6 @@ dxe4 13. Nxe4 Qc7 14. d5 exd5 15. cxd5 Nxd5 16. Bc4 Nb4
 17. Rxd7 Qxd7 18. Qc3 Qg4 19. Nfg5 Qxg5 20. Nxg5 Bf6 21. Qf3
 Bxb2 22. Nxf7 b5 23. Nxh6+ Kh7 24. Qxf8 bxc4 25. Qxc5 1-0
 
-[Event "New York"]
-[Site "New York, NY USA"]
-[Date "1924.03.25"]
-[EventDate "1924.03.16"]
-[Round "7"]
-[Result "1-0"]
-[White "Jose Raul Capablanca"]
-[Black "Fred Dewhirst Yates"]
-[ECO "A48"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "153"]
-
-1. d4 Nf6 2. Nf3 g6 3. Nc3 d5 4. Bf4 Bg7 5. e3 O-O 6. h3 c5
-7. dxc5 Qa5 8. Nd2 Qxc5 9. Nb3 Qb6 10. Be5 e6 11. Nb5 Ne8
-12. Bxg7 Nxg7 13. h4 a6 14. Nc3 Nc6 15. Bd3 f5 16. Qd2 Ne5
-17. Be2 Nc4 18. Bxc4 dxc4 19. Qd4 Qc7 20. Qc5 Qxc5 21. Nxc5 b6
-22. N5a4 Rb8 23. O-O-O b5 24. Nc5 Rb6 25. a4 Nh5 26. b3 cxb3
-27. cxb3 bxa4 28. N3xa4 Rc6 29. Kb2 Nf6 30. Rd2 a5 31. Rhd1
-Nd5 32. g3 Rf7 33. Nd3 Rb7 34. Ne5 Rcc7 35. Rd4 Kg7 36. e4
-fxe4 37. Rxe4 Rb5 38. Rc4 Rxc4 39. Nxc4 Bd7 40. Nc3 Rc5
-41. Ne4 Rb5 42. Ned6 Rc5 43. Nb7 Rc7 44. Nbxa5 Bb5 45. Nd6 Bd7
-46. Nac4 Ra7 47. Ne4 h6 48. f4 Be8 49. Ne5 Ra8 50. Rc1 Bf7
-51. Rc6 Bg8 52. Nc5 Re8 53. Ra6 Re7 54. Ka3 Bf7 55. b4 Nc7
-56. Rc6 Nb5+ 57. Kb2 Nd4 58. Ra6 Be8 59. g4 Kf6 60. Ne4+ Kg7
-61. Nd6 Bb5 62. Ra5 Bf1 63. Ra8 g5 64. fxg5 hxg5 65. hxg5 Bg2
-66. Re8 Rc7 67. Rd8 Nc6 68. Ne8+ Kf8 69. Nxc7+ Nxd8 70. Kc3
-Bb7 71. Kd4 Bc8 72. g6 Nb7 73. Ne8 Nd8 74. b5 Kg8 75. g5 Kf8
-76. g7+ Kg8 77. g6 1-0
-
 [Event "European Club Cup"]
 [Site "Saint Vincent ITA"]
 [Date "2005.09.18"]
@@ -1260,28 +1132,6 @@ Rfc8 17. Rae1 Rc7 18. e4 Rac8 19. e5 Ne8 20. f4 g6 21. Re3 f5
 22. exf6 Nxf6 23. f5 Ne4 24. Bxe4 dxe4 25. fxg6 Rc2 26. gxh7+
 Kh8 27. d5+ e5 28. Qb4 R8c5 29. Rf8+ Kxh7 30. Qxe4+ Kg7
 31. Bxe5+ Kxf8 32. Bg7+ Kg8 33. Qxe7 1-0
-
-[Event "Staunton Memorial"]
-[Site "London ENG"]
-[Date "2008.08.08"]
-[EventDate "2008.08.08"]
-[Round "2"]
-[Result "0-1"]
-[White "Nigel Short"]
-[Black "Jan Timman"]
-[ECO "C67"]
-[WhiteElo "2655"]
-[BlackElo "2562"]
-[PlyCount "79"]
-
-1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. Qe2 Nd6 6. Bxc6
-dxc6 7. Qxe5+ Qe7 8. Qa5 Qd8 9. Qc3 Nf5 10. Re1+ Be6 11. Qb3
-Rb8 12. Rxe6+ fxe6 13. Qxe6+ Ne7 14. Nc3 Qd7 15. Qe3 b6 16. d4
-Kd8 17. Ne5 Qe6 18. Ne4 h6 19. Qb3 Qxb3 20. axb3 Kc8 21. Rxa7
-Rb7 22. Ra1 Rb8 23. Ra7 Rb7 24. Ra1 Rb8 25. h4 Rg8 26. Ra7 Rb7
-27. Ra4 Rb8 28. Bf4 Nd5 29. Bg3 Kb7 30. Ng6 Re8 31. f3 Nf6
-32. Be5 Nxe4 33. fxe4 h5 34. Kf2 Bd6 35. Bxd6 cxd6 36. Ke3 Re6
-37. Nf4 Re7 38. d5 c5 39. Ne6 Rf7 40. Ra1 0-1
 
 [Event "Heart of Finland Open"]
 [Site "Jyvaskyla FIN"]
@@ -1556,57 +1406,6 @@ O-O 14.Ra2 h6 15.Raf2 exf4 16.Nh3 Ne5 17.Bb1 f3 18.gxf3 Re8
 19.Rg2 Kh8 20.f4 Ned7 21.Ng5 Kg8 22.Kh1 Bf8 23.Bb2 Re7 24.Nge4
 Re8 25.Rfg1 Rc7 26.Qd4 Kh8 27.Nxd6 1-0
 
-[Event "Paris"]
-[Site "Paris FRA"]
-[Date "1933.10.22"]
-[EventDate "1933.10.19"]
-[Round "4"]
-[Result "0-1"]
-[White "Eugene Aleksandrovich Znosko-Borovsky"]
-[Black "Alexander Alekhine"]
-[ECO "C79"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "110"]
-
-1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O d6 6. c3 Bd7
-7. Re1 Be7 8. d4 O-O 9. Nbd2 Be8 10. Bxc6 Bxc6 11. dxe5 dxe5
-12. Nxe5 Bxe4 13. Nxe4 Qxd1 14. Nxf6+ gxf6 15. Rxd1 fxe5
-16. Bh6 Rfd8 17. Kf1 f5 18. Rxd8+ Rxd8 19. g3 Kf7 20. Be3 h5
-21. Ke2 Ke6 22. Rd1 Rg8 23. f3 h4 24. Bf2 hxg3 25. hxg3 Rh8
-26. Bg1 Bd6 27. Kf1 Rg8 28. Bf2 b5 29. b3 a5 30. Kg2 a4
-31. Rd2 axb3 32. axb3 Ra8 33. c4 Ra3 34. c5 Be7 35. Rb2 b4
-36. g4 f4 37. Kf1 Ra1+ 38. Ke2 Rc1 39. Ra2 Rc3 40. Ra7 Kd7
-41. Rb7 Rxb3 42. Rb8 Rb2+ 43. Kf1 b3 44. Kg1 Kc6 45. Kf1 Kd5
-46. Rb7 e4 47. fxe4+ Kxe4 48. Rxc7 Kf3 49. Rxe7 Rxf2+ 50. Ke1
-b2 51. Rb7 Rc2 52. c6 Kg3 53. c7 f3 54. Kd1 Rxc7 55. Rxb2 f2
-0-1
-
-[Event "World Cup"]
-[Site "Tromso NOR"]
-[Date "2013.08.15"]
-[EventDate "2013.08.11"]
-[Round "2.2"]
-[Result "1-0"]
-[White "Aleksandr Shimanov"]
-[Black "Gata Kamsky"]
-[ECO "C33"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "109"]
-
-1. e4 e5 2. f4 exf4 3. Bc4 d5 4. Bxd5 Nf6 5. Nc3 Bb4 6. Nf3
-O-O 7. O-O c6 8. Bc4 b5 9. Bb3 a5 10. a4 Nbd7 11. axb5 cxb5
-12. Nd5 Nxd5 13. Bxd5 Ra6 14. d3 Nf6 15. Ba2 Nh5 16. c3 Bc5+
-17. d4 Ba7 18. Ne5 Qh4 19. Qd3 Rh6 20. Rf2 Ng3 21. Nf3 Qg4
-22. hxg3 Qh5 23. Kf1 fxg3 24. Rc2 Qh1+ 25. Ke2 Rf6 26. Ke3
-Qh6+ 27. Ke2 Qh1 28. Qd1 Qxg2+ 29. Ke3 Qh3 30. Ng1 Qh1 31. Bd5
-g2 32. Rf2 Rg6 33. Kd3 Bg4 34. Qe1 Bb8 35. Bf4 Bxf4 36. Rxf4
-Be6 37. Bxe6 Rxe6 38. Rxa5 f5 39. e5 g5 40. Rf2 f4 41. Ra1 Rh6
-42. Qe4 Rh3+ 43. Kc2 Re3 44. Qxg2 Qh5 45. Qd5+ Kh8 46. Ra8
-Qg6+ 47. Kb3 Rxa8 48. Qxa8+ Kg7 49. Qb7+ Qf7+ 50. Qxf7+ Kxf7
-51. Kc2 h5 52. Kd2 Ke6 53. Nf3 g4 54. Nh4 Re4 55. Re2 1-0
-
 [Event "18th RSFSR-ch"]
 [Site "Sochi URS"]
 [Date "1958.06.??"]
@@ -1714,29 +1513,6 @@ the later instances of castling in a grandmaster game and with
 Black's king now in safety, Kasparov decided to resign. White
 is only a pawn down, but the advance of Black's passed c-pawn
 will inevitably cost White a piece.} 0-1
-
-[Event "Tata Steel Group B"]
-[Site "Wijk aan Zee NED"]
-[Date "2012.01.27"]
-[EventDate "2012.01.14"]
-[Round "11"]
-[Result "1-0"]
-[White "Sipke Ernst"]
-[Black "Pentala Harikrishna"]
-[ECO "D56"]
-[WhiteElo "2606"]
-[BlackElo "2665"]
-[PlyCount "86"]
-
-1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Be7 5. Bg5 h6 6. Bh4 O-O
-7. e3 Ne4 8. Bxe7 Qxe7 9. Rc1 c6 10. h4 Rd8 11. g4 c5 12. g5
-Nc6 13. gxh6 Qf6 14. hxg7 cxd4 15. Nxe4 dxe4 16. Nxd4 Qh6
-17. Rg1 Nxd4 18. exd4 e3 19. Bd3 f5 20. d5 exd5 21. Qf3 Be6
-22. Qxe3 f4 23. Qe5 Re8 24. Kd2 Bf7 25. Qg5 Qb6 26. Qf5 Qxb2+
-27. Kd1 Re4 28. cxd5 Rae8 29. Bxe4 Qd4+ 30. Bd3 Bh5+ 31. Kc2
-Qa4+ 32. Kb2 Qb4+ 33. Kc2 Qa4+ 34. Kd2 Qa5+ 35. Rc3 Qxa2+
-36. Rc2 Qa5+ 37. Rc3 Qa2+ 38. Bc2 Re2+ 39. Kd3 Qa6+ 40. Rc4
-Qa3+ 41. Rc3 Qa6+ 42. Kd4 Rd2+ 43. Ke5 Qe2+ 1-0
 
 [Event "Dutch League"]
 [Site "NED"]
@@ -1922,35 +1698,6 @@ Qg3 0-1
 bxc6 13.Bxc6 e6 14.Nb5 d5 15.Nxa7+ Kb8 16.Nb5 Qxd1+ 17.Kxd1
 dxc4 18.Ke2 e5 19.Bb6 1-0
 
-[Event "European Club Cup"]
-[Site "Rhodes GRE"]
-[Date "2013.10.23"]
-[EventDate "2013.10.20"]
-[Round "4.1"]
-[Result "0-1"]
-[White "Alexander Morozevich"]
-[Black "Viktor Laznicka"]
-[ECO "A00"]
-[WhiteElo "2734"]
-[BlackElo "2666"]
-[PlyCount "148"]
-
-1. g3 e5 2. c4 Nf6 3. Bg2 Nc6 4. Nc3 Bc5 5. e3 d5 6. cxd5 Nb4
-7. Nf3 Nd3+ 8. Ke2 Nxd5 9. Qa4+ Bd7 10. Qe4 N5b4 11. a3 Bc6
-12. Qc4 b5 13. Qg4 Nc2 14. Qxg7 Rf8 15. Ra2 b4 16. axb4 Ncxb4
-17. Ra5 Qd6 18. Qg4 Bb6 19. Ra3 Rd8 20. Ne4 Qe7 21. Qf5 f6
-22. Nh4 Bb5 23. Kf3 Nc2 24. Rxd3 Rxd3 25. Qh5+ Kd8 26. Nf5 Qb4
-27. Kg4 Rd7 28. Kh3 Bd3 29. Qf3 c6 30. g4 h5 31. gxh5 Rh7
-32. Neg3 Rfh8 33. e4 Qc4 34. Kh4 Kc7 35. b3 Qxb3 36. Bb2 Qxb2
-37. Qxd3 Rd7 38. Qf3 Nb4 39. Ne3 Bxe3 40. dxe3 Nd3 41. Rd1 a5
-42. Bh3 Rd6 43. Qg4 Rhd8 44. Qg7+ Kb6 45. h6 Qxf2 46. Rb1+ Nb4
-47. h7 Qxe3 48. Bf5 Rd2 49. Rh1 Qg5+ 50. Qxg5 fxg5+ 51. Kxg5
-a4 52. Kf6 a3 53. Be6 R2d6 54. Nf5 Rxe6+ 55. Kxe6 Rh8 56. Kxe5
-a2 57. Ra1 Rxh7 58. h4 Ra7 59. Ne3 Kc5 60. Rc1+ Kb5 61. Ra1
-Ra3 62. Nf5 Kc4 63. h5 Nc2 64. Rxa2 Rxa2 65. h6 Ra7 66. Kf6
-Nd4 67. Ne7 Ra1 68. h7 Rh1 69. Kg7 Ne6+ 70. Kg8 Rg1+ 71. Kf7
-Ng5+ 72. Kg6 Nxh7+ 73. Kxh7 c5 74. Nf5 Re1 0-1
-
 [Event "M-Tel Masters"]
 [Site "Sofia BUL"]
 [Date "2008.05.11"]
@@ -2133,51 +1880,6 @@ Kg6 37. c6 h5 38. Nd4 Qc4 39. h4 gxh4 40. Bxh4 a5 41. Re6+ Kf7
 17. h4 Kf8 18. Rc1 Qb6 19. cxd5 exd5 20. Ng5 hxg5 21. Qh5 Ke8
 22. e6 Bxe6 23. Rxe6 gxf4 24. Bf5 g6 25. Rxg6 Qc7 26. Re1 fxg6
 27. Qh8+ Kf7 28. Be6# 1-0
-
-[Event "Tromso Olympiad"]
-[Site "Tromso NOR"]
-[Date "2014.08.09"]
-[EventDate "2014.08.02"]
-[Round "7.8"]
-[Result "1-0"]
-[White "Maxime Vachier-Lagrave"]
-[Black "Baadur Aleksandrovich Jobava"]
-[ECO "B52"]
-[WhiteElo "2768"]
-[BlackElo "2713"]
-[PlyCount "277"]
-
-1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 4. Bxd7+ Qxd7 5. O-O Nf6 6. Qe2
-Nc6 7. Rd1 g5 8. c3 g4 9. Nh4 Qe6 10. d3 c4 11. dxc4 Qxe4
-12. Be3 Bh6 13. Nd2 Qe5 14. Nf5 Bxe3 15. Nxe3 h5 16. Qd3 e6
-17. Re1 Qg5 18. f4 gxf3 19. Nxf3 Ne5 20. Nxg5 Nxd3 21. Red1
-Nxb2 22. Rf1 Rg8 23. h4 Nd7 24. Nxf7 b6 25. Rae1 Nc5 26. Nd5
-Nxc4 27. Ng5 Ne5 28. Nc7+ Ke7 29. Nxa8 Rxa8 30. Re3 Ncd7
-31. Rg3 Nf6 32. Nh3 Neg4 33. Nf4 Rg8 34. c4 a5 35. Rb3 e5
-36. Nd5+ Nxd5 37. cxd5 Nf6 38. Rf5 Rg4 39. Rxb6 Nxd5 40. Rb7+
-Ke6 41. Rxh5 Nf4 42. Rh6+ Kf5 43. Rb2 d5 44. Rh7 d4 45. h5 Ke4
-46. h6 Rg6 47. Rh8 d3 48. h7 Rg7 49. a4 Rf7 50. Rf2 Ne2+
-51. Kf1 d2 52. Kxe2 Rxf2+ 53. Kxf2 d1=Q 54. Rg8 Qd2+ 55. Kf1
-Qd3+ 56. Kg1 Qd1+ 57. Kf2 Qd4+ 58. Ke1 Qb4+ 59. Kf2 Qb6+
-60. Ke1 Qb4+ 61. Kf2 Qc5+ 62. Kf1 Ke3 63. Kg1 Ke2+ 64. Kh2 Kf1
-65. h8=Q Qg1+ 66. Kh3 Qh1+ 67. Kg4 Qxg2+ 68. Kf5 Qf3+ 69. Ke6
-Qc6+ 70. Ke7 Qc5+ 71. Kf6 Qc6+ 72. Kxe5 Qc5+ 73. Kf4 Qc4+
-74. Kf5 Qd3+ 75. Ke5 Qe3+ 76. Kd5 Qb3+ 77. Kd6 Qb6+ 78. Kd7
-Qb7+ 79. Kd6 Qb6+ 80. Kd5 Qb3+ 81. Ke4 Qc2+ 82. Ke3 Qb3+
-83. Kf4 Qc4+ 84. Ke3 Qb3+ 85. Kd2 Qd5+ 86. Kc3 Qc5+ 87. Kd3
-Qd5+ 88. Qd4 Qxg8 89. Qf6+ Kg2 90. Qc6+ Kf2 91. Qc5+ Kf3
-92. Qf5+ Kg3 93. Qxa5 Qb3+ 94. Kd4 Qd1+ 95. Kc5 Qc2+ 96. Kb6
-Qg6+ 97. Ka7 Qf7+ 98. Ka6 Qe6+ 99. Qb6 Qc4+ 100. Qb5 Qe6+
-101. Ka5 Qe1+ 102. Kb6 Qe3+ 103. Qc5 Qb3+ 104. Ka5 Qb7
-105. Qb5 Qe4 106. Qb3+ Kh2 107. Kb5 Qb7+ 108. Kc4 Qc6+
-109. Kb4 Qd6+ 110. Kc3 Qe5+ 111. Kc2 Qe2+ 112. Kb1 Qa6
-113. Qb5 Qg6+ 114. Ka1 Qg1+ 115. Ka2 Qg8+ 116. Qb3 Qd8
-117. Qc2+ Kg3 118. Qc3+ Kf4 119. a5 Kf5 120. a6 Qd5+ 121. Ka1
-Qa8 122. Qc5+ Ke6 123. a7 Kd7 124. Kb2 Qg2+ 125. Ka3 Qf3+
-126. Ka4 Qd1+ 127. Ka5 Qa1+ 128. Kb6 Qf6+ 129. Kb7 Qb2+
-130. Ka6 Qf6+ 131. Kb5 Qb2+ 132. Qb4 Qe5+ 133. Ka6 Qa1+
-134. Kb6 Qg1+ 135. Qc5 Qg6+ 136. Ka5 Qg2 137. Qb5+ Ke7
-138. Kb6 Qg6+ 139. Qc6 1-0
 
 [Event "Tromso Olympiad"]
 [Site "Tromso NOR"]
@@ -2529,29 +2231,6 @@ gxh3 0-1
 21. Kxf3 Ne5+ 22. Kg3 Nf5+ 23. Kf2 Nd3+ 24. Kg1 Nxe3 25. Qa4
 Bf8 26. Rf1 Nxf1 27. Qxc4 Nd2 28. Qxd3 Qb6+ 29. Nd4 Bc5
 30. Qxd2 Bxd4+ 31. Kf1 Qf6+ 32. Ke1 Bc3 0-1
-
-[Event "Jovan Georgevic Memorial"]
-[Site "Vinkovci YUG"]
-[Date "1977.06.03"]
-[EventDate "1977.05.27"]
-[Round "7"]
-[Result "0-1"]
-[White "Milan Vukic"]
-[Black "Mihai Suba"]
-[ECO "A14"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "94"]
-
-1.Nf3 Nf6 2.g3 b6 3.Bg2 Bb7 4.O-O e6 5.c4 c5 6.d4 cxd4 7.Qxd4
-d6 8.Nc3 a6 9.Rd1 Qc7 10.b3 Nbd7 11.Bb2 Be7 12.e4 O-O 13.Qe3
-Rfe8 14.Nd4 Bf8 15.Rac1 Rad8 16.h3 g6 17.Kh2 Bg7 18.Qe2 Qb8
-19.Qc2 Rc8 20.Qd2 Nc5 21.Re1 Qa8 22.f3 Qb8 23.Rcd1 Ba8 24.Nde2
-Red8 25.Nd4 Ncd7 26.Qf2 Ne5 27.Qe2 Nc6 28.Nc2 Nh5 29.f4 b5
-30.cxb5 axb5 31.Bf3 Ne7 32.Nd4 b4 33.Na4 Nf6 34.e5 dxe5
-35.fxe5 Bxf3 36.Nxf3 Nfd5 37.Rc1 Bh6 38.Rc4 Ne3 39.Rcc1 N7d5
-40.Rxc8 Rxc8 41.Qf2 Nf5 42.Re2 Be3 43.Qe1 Qb5 44.Nd2 Qd3
-45.Nf1 Rc2 46.Rg2 Rxg2+ 47.Kxg2 Qe4+ 0-1
 
 [Event "Teplitz-Schonau"]
 [Site "Teplice-Sanov CSR"]
@@ -2979,31 +2658,6 @@ Be7 8.O-O-O Qc7 9.Rg1 Bd7 10.g4 Nc6 11.Be3 h6 12.h4 Rc8 13.g5
 hxg5 14.hxg5 Ne5 15.Qg2 Ng8 16.f4 Nc4 17.Bxc4 Qxc4 18.f5 b5
 19.Kb1 b4 20.g6 e5 21.b3 Qxc3 22.gxf7+ Kd8 23.Qxg7 exd4
 24.Bxd4 Qxc2+ 25.Ka1 Rh2 26.Bb6+ Rc7 27.Qxg8+ 1-0
-
-[Event "European Team Championship"]
-[Site "Hersonissos GRE"]
-[Date "2017.10.31"]
-[EventDate "2017.10.28"]
-[Round "4.5"]
-[Result "0-1"]
-[White "Yuri Aleksandrovich Kuzubov"]
-[Black "Vahap Sanal"]
-[ECO "E17"]
-[WhiteElo "2690"]
-[BlackElo "2549"]
-[PlyCount "104"]
-
-1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Bb7 5. Bg2 Be7 6. O-O O-O
-7. Nc3 Ne4 8. Bd2 Nxd2 9. Qxd2 d6 10. Qc2 g6 11. b4 Bf6
-12. Rfd1 Bg7 13. e3 Qe7 14. a4 c5 15. dxc5 dxc5 16. b5 a5
-17. Rac1 Nd7 18. Ne1 Bxg2 19. Kxg2 Ne5 20. Qe2 f5 21. Nb1 g5
-22. Nd2 g4 23. Nd3 Nxd3 24. Qxd3 h5 25. h4 Rad8 26. Qe2 Rd6
-27. Nf1 Rfd8 28. Kg1 Qd7 29. Re1 e5 30. f3 e4 31. f4 Rd3
-32. Qa2 Bc3 33. Re2 Kf7 34. Kf2 Qd6 35. Qb1 Qe6 36. Qa2 Qf6
-37. Qb1 Bb4 38. Rcc2 R8d7 39. Rc1 Ba3 40. Rce1 R7d6 41. Ra2
-Ke7 42. Ke2 Rc3 43. Rc2 Rdd3 44. Rd1 Rb3 45. Qa2 Bb4 46. Qa1
-Ra3 47. Ra2 Qxa1 48. Raxa1 Rxd1 49. Rxa3 Re1+ 50. Kf2 Rc1
-51. Ra2 Rxc4 52. Ke2 Rc1 0-1
 
 [Event "Bussum open"]
 [Site "Bussum NED"]

@@ -678,25 +678,6 @@ cxb2 8.Bxb2 d5 9.c5 b6 10.Bb5+ Bd7 11.Bxd7+ Nfxd7 12.Qc2 Nc6
 18.Qxg8+ Kd7 19.Ne5+ Nxe5 20.Qxa8 Nf3+ 21.gxf3 Qxa1+ 22.Ke2
 Qb2+ 1/2-1/2
 
-[Event "Karpov - Sokolov Candidates Final"]
-[Site "Linares ESP"]
-[Date "1987.03.26"]
-[EventDate "1987.02.24"]
-[Round "11"]
-[Result "0-1"]
-[White "Andrei Sokolov"]
-[Black "Anatoly Karpov"]
-[ECO "B10"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "50"]
-
-1. e4 c6 2. c4 d5 3. cxd5 cxd5 4. exd5 Nf6 5. Nc3 Nxd5 6. Nf3
-Nxc3 7. bxc3 g6 8. h4 Bg7 9. h5 Nc6 10. Rb1 Qc7 11. Ba3 Bf5
-12. Rb5 a6 13. Rc5 Qd7 14. Qb3 O-O 15. hxg6 hxg6 16. Bc4 Bf6
-17. d4 b5 18. Bd5 Na5 19. Qd1 Nb7 20. Ne5 Bxe5 21. dxe5 Nxc5
-22. Qd4 Nd3+ 23. Kf1 Qa7 24. Bxe7 Qxd4 25. cxd4 Nf4 0-1
-
 [Event "SWIFT Tournament 2nd"]
 [Site "Brussels BEL"]
 [Date "1987.04.17"]

@@ -55,29 +55,6 @@ Kh8 19.Re2 Qa5 20.Rc1 Rbe8 21.b3 Re5 22.b4 Qd8 23.bxc5 dxc5
 24.Bxa6 f5 25.Kh1 Qg5 26.Rcc2 Ba8 27.Qd2 Qg6 28.Bd3 fxe4
 29.Rxe4 Rxe4 30.f3 Rxf3 31.Nxe4 Rxh3+ 0-1
 
-[Event "Zagreb"]
-[Site "Zagreb YUG"]
-[Date "1964.06.06"]
-[EventDate "1964.05.25"]
-[Round "10"]
-[Result "0-1"]
-[White "Drazen Marovic"]
-[Black "Laszlo Szabo"]
-[ECO "A62"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "94"]
-
-1.d4 Nf6 2.c4 c5 3.d5 e6 4.Nc3 exd5 5.cxd5 d6 6.g3 g6 7.Bg2
-Bg7 8.Nf3 O-O 9.O-O Na6 10.Bf4 Nc7 11.e4 Bg4 12.h3 Bxf3
-13.Bxf3 Qd7 14.e5 dxe5 15.Bxe5 Rad8 16.Qb3 b6 17.Kg2 Nfe8
-18.Rfe1 Bxe5 19.Rxe5 Nd6 20.Rae1 Rfe8 21.a4 Rxe5 22.Rxe5 Re8
-23.Ne4 Nxe4 24.Rxe4 Rxe4 25.Bxe4 Ne8 26.Qc2 Nd6 27.b3 Qe7
-28.Bf3 Qe1 29.Be2 Kg7 30.Qb2+ f6 31.Qc2 Qa1 32.Bf3 Qe1 33.Be2
-Kf7 34.h4 f5 35.Bf3 Ne4 36.h5 Ke7 37.hxg6 hxg6 38.g4 Kd6
-39.gxf5 gxf5 40.Qb2 Qd2 41.Qxd2 Nxd2 42.Bd1 Kxd5 43.Bc2 f4
-44.Kh3 a6 45.Kg4 Ke5 46.Bd1 b5 47.axb5 axb5 0-1
-
 [Event "Budapest"]
 [Site "Budapest HUN"]
 [Date "1965.02.14"]
@@ -426,33 +403,6 @@ Be2 19.Re1 Bd3 20.Re3 c4 21.Ba3 Nb6 22.Bxd6 Nxd5 23.Ree1 Nxc3
 Nxc1 30.Rxc1 Bxe4 31.Ke3 Rc4 32.a5 h5 33.Kd2 Rc5 34.Re1 Rxe5
 35.Kc1 f5 36.Rb3 Rxa5 37.Rxe4 fxe4 38.Rxb7 Ra3 39.g4 h4 40.Rb6
 Kf7 41.Kxc2 Rxh3 42.g5 Rg3 0-1
-
-[Event "Saltsjobaden Interzonal"]
-[Site "Stockholm SWE"]
-[Date "1948.08.02"]
-[EventDate "1948.07.16"]
-[Round "12"]
-[Result "0-1"]
-[White "Miguel Najdorf"]
-[Black "Laszlo Szabo"]
-[ECO "E17"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "140"]
-
-1.d4 Nf6 2.c4 e6 3.Nf3 b6 4.g3 Bb7 5.Bg2 Be7 6.O-O O-O 7.Qc2
-c5 8.dxc5 bxc5 9.Nc3 Nc6 10.Rd1 d6 11.b3 a6 12.Bb2 Nb4 13.Qb1
-Qc7 14.a3 Nc6 15.Qc2 Rab8 16.Rab1 Ba8 17.Ba1 h6 18.e3 Na5
-19.e4 Nc6 20.Qe2 Nd7 21.Na2 Nde5 22.b4 Bf6 23.Bxe5 Bxe5 24.b5
-Nd4 25.Nxd4 Bxd4 26.Nb4 cxb4 27.Rxd4 bxa3 28.Qd3 a2 29.Ra1
-Rfd8 30.Qe2 Qc5 31.Rdd1 axb5 32.cxb5 Rxb5 33.Rxa2 Rb4 34.Rb2
-Rdb8 35.Rxb4 Rxb4 36.Qa6 Bb7 37.Qxd6 Qxd6 38.Rxd6 Rb1+ 39.Bf1
-Bxe4 40.f4 Kf8 41.Rd2 Ke7 42.Kf2 g5 43.Bg2 Bxg2 44.Kxg2 gxf4
-45.gxf4 Kf6 46.Rd7 Rb3 47.Ra7 Rd3 48.Rb7 Kg7 49.Ra7 h5 50.Ra5
-Rd5 51.Ra3 Kg6 52.Kf3 Kf5 53.h3 h4 54.Rb3 f6 55.Ra3 Rb5 56.Rc3
-Rb2 57.Rc5+ e5 58.fxe5 fxe5 59.Rc4 Rb3+ 60.Kg2 Rg3+ 61.Kh2 e4
-62.Rc8 e3 63.Rh8 Rg6 64.Rh5+ Rg5 65.Rh8 Kf4 66.Rxh4+ Kf3
-67.Rh8 e2 68.Re8 Rg2+ 69.Kh1 Rf2 70.Rf8+ Kg3 0-1
 
 [Event "HUN"]
 [Site "HUN"]

@@ -422,27 +422,6 @@ Bxd7 31. Rf7 Qxh2 32. Rdxd7+ Ke8 33. Rde7+ Kd8 34. Rd7+ Kc8
 40. g5 Qf3 41. Re1+ Kf8 42. Rxb5 Kg7 43. Rb6 Qg3 44. Rd1 Qc7
 45. Rdd6 Qc8 46. b3 Kh7 47. Ra6 1-0
 
-[Event "Yugoslav Championship"]
-[Site "Budva YUG"]
-[Date "1986.03.12"]
-[EventDate "1986.02.22"]
-[Round "16"]
-[Result "0-1"]
-[White "Bozidar Ivanovic"]
-[Black "Miso Cebalo"]
-[ECO "B89"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "67"]
-
-1.e4 c5 2.Nf3 e6 3.d4 cxd4 4.Nxd4 Nc6 5.Nc3 d6 6.Bc4 Nf6 7.Be3
-Be7 8.Bb3 O-O 9.Qe2 a6 10.O-O-O Qc7 11.g4 Nxd4 12.Rxd4 b5
-13.Rg1 Nd7 14.g5 Nc5 15.Rg3 f5 16.Rh3 g6 17.exf5 Rxf5 18.Rdh4
-Rf7 19.Kb1 Nxb3 20.Qd3 Nc5 21.Qxg6+ Rg7 22.Qxg7+ Kxg7 23.Rxh7+
-Kg8 24.Rh8+ Kf7 25.R3h7+ Kg6 26.Rh6+ Kf5 27.R8h7 Bd8 28.Rxc7
-Bxc7 29.Rf6+ Kg4 30.g6 Bb7 31.Rf7 Bb6 32.b4 Na4 33.Nxa4 Bxe3
-34.fxe3 0-1
-
 [Event "Corus Group A"]
 [Site "Wijk aan Zee NED"]
 [Date "2007.01.15"]

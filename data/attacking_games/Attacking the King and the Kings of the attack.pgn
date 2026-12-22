@@ -2391,30 +2391,6 @@ hxg5 14.hxg5 Ne5 15.Qg2 Ng8 16.f4 Nc4 17.Bxc4 Qxc4 18.f5 b5
 19.Kb1 b4 20.g6 e5 21.b3 Qxc3 22.gxf7+ Kd8 23.Qxg7 exd4
 24.Bxd4 Qxc2+ 25.Ka1 Rh2 26.Bb6+ Rc7 27.Qxg8+ 1-0
 
-[Event "Amsterdam Interzonal"]
-[Site "Amsterdam NED"]
-[Date "1964.06.17"]
-[EventDate "1964.05.20"]
-[Round "21"]
-[Result "1-0"]
-[White "David Bronstein"]
-[Black "Klaus Viktor Darga"]
-[ECO "D31"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "89"]
-
-1. d4 d5 2. c4 e6 3. Nc3 Be7 4. cxd5 exd5 5. Bf4 c6 6. e3 Bf5
-7. h3 Nf6 8. g4 Be6 9. Bd3 Nbd7 10. Nf3 Nb6 11. Qc2 g6 12. Bh6
-Nc4 13. Bxc4 dxc4 14. e4 Qa5 15. a3 O-O-O 16. O-O-O Ne8
-17. Bd2 Qa6 18. Bf4 Nc7 19. Rhe1 Bd6 20. Bg5 Rde8 21. Bf6 Rhg8
-22. Ne5 Kb8 23. f4 Bc8 24. Ne2 Re6 25. Bh4 Bxa3 26. bxa3 Qxa3+
-27. Kd2 Nb5 28. Nxc4 Qxh3 29. Bg3 f5 30. e5 Nxd4 31. Qd3 Rd8
-32. Nxd4 c5 33. Bf2 Qh2 34. Re2 Qxf4+ 35. Be3 Qxg4 36. Nd6
-Rxe5 37. N4b5 a6 38. Qc3 Rd5+ 39. Kc1 Qxe2 40. Rxd5 axb5
-41. Qxc5 Qa2 42. Nxb5 Qa1+ 43. Kd2 Rxd5+ 44. Qxd5 Qa5+ 45. Ke2
-1-0
-
 [Event "Novi Sad Olympiad"]
 [Site "Novi Sad YUG"]
 [Date "1990.11.21"]
@@ -2968,28 +2944,6 @@ Qb6 8.Nf3 cxd4 9.cxd4 f6 10.exf6 Nxf6 11.O-O Bd6 12.Nc3 O-O
 13.Re1 Bd7 14.Nb5 Bb8 15.Nc3 Bd6 16.Bg5 Rae8 17.Re2 Ng4 18.h3
 Rxf3 19.gxf3 Nh2 20.Kg2 Nxd4 21.Re3 h6 22.Bh4 Bf4 23.Bg6 Bxe3
 24.Bxe8 Nhxf3 25.Bxd7 Nxh4+ 26.Kf1 Qxb2 0-1
-
-[Event "United States Championship"]
-[Site "New York, NY USA"]
-[Date "1954.06.12"]
-[EventDate "1954.05.29"]
-[Round "12"]
-[Result "1-0"]
-[White "Arthur Bisguier"]
-[Black "James T Sherwin"]
-[ECO "D01"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "87"]
-
-1.d4 Nf6 2.Nc3 d5 3.Bg5 Bf5 4.f3 c6 5.Qd2 Nbd7 6.O-O-O h6
-7.Bh4 e6 8.e3 Be7 9.Kb1 b5 10.Bd3 Bxd3 11.cxd3 O-O 12.f4 a5
-13.Nf3 a4 14.Rc1 b4 15.Ne2 c5 16.Bxf6 gxf6 17.g4 Qa5 18.dxc5
-Nxc5 19.Ned4 Qa6 20.Rcd1 Rfc8 21.h4 Rc7 22.Qe2 Rac8 23.g5 h5
-24.Ne1 Nb3 25.Nec2 e5 26.Qxh5 exd4 27.Rdg1 Nd2+ 28.Ka1 Nb3+
-29.Kb1 Nd2+ 30.Ka1 Nb3+ 31.axb3 axb3+ 32.Na3 Rc1+ 33.Rxc1 bxa3
-34.Rxc8+ Qxc8 35.Qd1 axb2+ 36.Kxb2 Qc3+ 37.Kb1 Ba3 38.Rh2 dxe3
-39.gxf6 Kf8 40.Rg2 Ke8 41.d4 Kd8 42.h5 Kc8 43.h6 b2 44.Rc2 1-0
 
 [Event "Montpellier Candidates"]
 [Site "Montpellier FRA"]

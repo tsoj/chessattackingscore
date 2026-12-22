@@ -316,52 +316,6 @@ Bd6 8.d4 Nh5 9.Nc3 Bf5 10.Ne2 Bxe5 11.dxe5 f3 12.gxf3 gxf3
 13.Bg5 f6 14.exf6 Qd6 15.Qd4 fxe2 16.Bxe2 Qg3+ 17.Kd2 O-O
 18.Rag1 {and wins.} 1-0
 
-[Event "Paris 1680"]
-[Site "Paris FRA"]
-[Date "1859.??.??"]
-[EventDate "1859.??.??"]
-[Round "?"]
-[Result "1-0"]
-[White "Jules Arnous de Riviere"]
-[Black "Henri Baucher"]
-[ECO "C39"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "91"]
-
-1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. Bc4 d5
-7. exd5 Bd6 8. d4 Qe7 9. O-O Nh5 10. Re1 O-O 11. Nxg4 Qxh4
-12. Nh2 f3 13. Nxf3 Qg3 14. Nc3 Bg4 15. Be3 Bxf3 16. Qxf3 Qh2+
-17. Kf1 Ng3+ 18. Kf2 Qh4 19. Ne2 Ne4+ 20. Kf1 Qh1+ 21. Ng1 f5
-22. Bf4 Bxf4 23. Qxf4 Nd6 24. Re3 Qh5 25. Be2 Qf7 26. c4 Nd7
-27. Nf3 Ne4 28. Ne5 Qg7 29. Rd1 Rae8 30. Nxd7 Qxd7 31. Rh3 Re7
-32. b3 Rg7 33. Rh4 Ng3+ 34. Kf2 Nxe2 35. Kxe2 Rxg2+ 36. Kd3
-Qe7 37. Rdh1 Qe2+ 38. Kc3 Qc2+ 39. Kb4 a5+ 40. Kb5 Qxa2
-41. R4h3 Rg7 42. Qe5 Qa3 43. Qe6+ Kh8 44. Rxh7+ Rxh7 45. Qe5+
-Kg8 46. Rg1+ 1-0
-
-[Event "Paulsen - Kolisch"]
-[Site "London ENG"]
-[Date "1861.10.08"]
-[EventDate "1861.09.30"]
-[Round "6"]
-[Result "0-1"]
-[White "Ignatz von Kolisch"]
-[Black "Louis Paulsen"]
-[ECO "C37"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "70"]
-
-1. e4 e5 2. f4 exf4 3. Nf3 g5 4. Bc4 g4 5. O-O gxf3 6. Qxf3
-Qf6 7. e5 Qxe5 8. d3 Bh6 9. Bd2 Ne7 10. Nc3 Nbc6 11. Rae1 Qf5
-12. Nd5 Kd8 13. Bc3 Rg8 14. Bf6 Bg5 15. Rxe7 Bxf6 16. Re4 Bg5
-17. g4 Qg6 18. h4 Bxh4 19. Qxf4 d6 20. Qxf7 Qxf7 21. Rxf7 Ne5
-22. Rxh7 Nxc4 23. Rxc4 c6 24. Nc7 Rb8 25. Rf4 Be7 26. Rff7
-Kxc7 27. Rxe7+ Kb6 28. Rhg7 Rxg7 29. Rxg7 Be6 30. Rg6 Bxa2
-31. Rxd6 Rg8 32. Kf2 Rxg4 33. Ke2 Rg2+ 34. Kd1 Bb1 35. c3 Rxb2
-0-1
-
 [Event "Breslau"]
 [Site "Breslau POL (Prussian Empire)"]
 [Date "1862.??.??"]

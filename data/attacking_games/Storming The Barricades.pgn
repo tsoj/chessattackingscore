@@ -944,27 +944,6 @@ Kg7 24.Qh3 h5 25.Nxh5+ gxh5 26.Rd3 Qh8 27.Rg3+ Kf8 28.Rg5 Re6
 34.Rxe6 Nxd4 35.Rg5+ Kh7 36.Rd6 Rf7 37.f3 Nf5 38.Rxf5 Rxf5
 39.Rd7+ Kg6 40.Rxb7 Rf4 41.Rxa7 1-0
 
-[Event "Reykjavik Open"]
-[Site "Reykjavik ISL"]
-[Date "1994.02.08"]
-[EventDate "1994.02.05"]
-[Round "4"]
-[Result "0-1"]
-[White "Alexander Anatolyevich Shabalov"]
-[Black "Hannes Hlifar Stefansson"]
-[ECO "E14"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "68"]
-
-1.d4 Nf6 2.c4 e6 3.Nf3 b6 4.e3 Bb7 5.Nc3 Be7 6.Bd3 d5 7.cxd5
-exd5 8.O-O O-O 9.b3 Nbd7 10.Bb2 Ne4 11.Rc1 f5 12.Ne2 Bd6
-13.Ne5 c5 14.f3 Ng5 15.Ng3 cxd4 16.exd4 g6 17.f4 Ne6 18.Qe2
-Nxe5 19.fxe5 Be7 20.Nxf5 gxf5 21.Bxf5 Ng7 22.Bb1 Bc8 23.Qd3
-Bf5 24.Rxf5 Rxf5 25.g4 Rg5 26.Qxh7+ Kf7 27.Kh1 Qh8 28.Rf1+ Ke6
-29.Qc2 Rc8 30.Qg2 Rf8 31.Rc1 Rc8 32.Rf1 Qh4 33.Rf4 Rf8 34.Bf5+
-Rfxf5 0-1
-
 [Event "Credit Suisse Masters"]
 [Site "Horgen SUI"]
 [Date "1994.09.09"]
@@ -1624,28 +1603,6 @@ h6 18. Bxf6 Nxf6 19. b5 e5 20. b6 Bb8 21. a5 exd4 22. exd4 Bf4
 33. c6 Rxf4 34. cxb7 Re4 35. Rc1 Kh7 36. b8=Q Qxb8 37. fxg4
 Qh2 38. Rf3 Rxg4 39. b7 Rfg6 40. Rc2 Rxg2 41. Qxg2 Rxg2
 42. Rxg2 Qh1+ 43. Kf2 Qb1 0-1
-
-[Event "Tilburg Interpolis"]
-[Site "Tilburg NED"]
-[Date "1993.11.17"]
-[EventDate "1993.11.13"]
-[Round "2.2"]
-[Result "0-1"]
-[White "Boris Gelfand"]
-[Black "Alexey Dreev"]
-[ECO "D47"]
-[WhiteElo "?"]
-[BlackElo "?"]
-[PlyCount "88"]
-
-1.d4 d5 2.c4 c6 3.Nf3 Nf6 4.Nc3 e6 5.e3 Nbd7 6.Bd3 dxc4 7.Bxc4
-b5 8.Bd3 Bb7 9.O-O a6 10.e4 c5 11.d5 c4 12.Bc2 Qc7 13.Nd4 e5
-14.Nf5 g6 15.Nh6 Nh5 16.Qf3 Nf4 17.Nxf7 Kxf7 18.g3 g5 19.gxf4
-gxf4 20.Qh5+ Ke7 21.Qh4+ Kf7 22.Bd1 Rg8+ 23.Kh1 Nf6 24.Bh5+
-Rg6 25.Bxg6+ hxg6 26.Rg1 Be7 27.Qh6 Rg8 28.f3 b4 29.Ne2 Nxd5
-30.exd5 Bxd5 31.Rf1 Bf6 32.Qh7+ Rg7 33.Qh3 Be6 34.Qg2 g5 35.a3
-g4 36.axb4 Bd5 37.Nc3 gxf3 38.Qf2 Bb7 39.Ra5 Qd7 40.Nd5 Bxd5
-41.Qd2 Bc6 42.Qxd7+ Bxd7 43.Rxa6 Bh3 44.Rf2 Bh4 0-1
 
 [Event "Dos Hermanas"]
 [Site "Dos Hermanas ESP"]

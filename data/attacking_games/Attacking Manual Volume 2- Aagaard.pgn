@@ -1187,31 +1187,6 @@ Kg8 33. Bxg6 fxg6 34. Rxg6 Qf7 35. Re1 Ne7 36. Nf6+ Kf8
 37. Nh7+ Kg8 38. Nf6+ Kf8 39. Nh7+ Kg8 40. Rxg7+ Qxg7 41. Nf6+
 Kf8 42. Nh7+ Kg8 43. Nf6+ Kf8 44. Re6 cxd3 45. Nh7+ 1/2-1/2
 
-[Event "Corus Group C"]
-[Site "Wijk aan Zee NED"]
-[Date "2007.01.21"]
-[EventDate "2007.01.13"]
-[Round "8"]
-[Result "0-1"]
-[White "Parimarjan Negi"]
-[Black "Manuel Bosboom"]
-[ECO "B96"]
-[WhiteElo "2538"]
-[BlackElo "2375"]
-[PlyCount "100"]
-
-1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6
-7. f4 Nbd7 8. Qf3 h6 9. Bh4 Rg8 10. Bf2 g5 11. g3 Qc7
-12. O-O-O Be7 13. Bg2 Rb8 14. e5 dxe5 15. fxe5 Nxe5 16. Qe2
-Neg4 17. Bg1 Bd7 18. Re1 h5 19. Nf5 Bc5 20. h3 Kf8 21. hxg4
-exf5 22. Bxc5+ Qxc5 23. gxh5 Be6 24. Qd2 b5 25. h6 Rg6 26. Ne2
-Kg8 27. Nd4 Bxa2 28. Nc6 Re8 29. Ne7+ Rxe7 30. Qd8+ Kh7
-31. Rxe7 f4 32. Qf8 Qc4 33. Rhe1 Rg8 34. Bf1 Rxf8 35. Bxc4
-Bxc4 36. gxf4 gxf4 37. R7e5 Be6 38. Rf1 Nd5 39. Rg5 Rg8
-40. Rxg8 Kxg8 41. Rh1 Kh7 42. Rh4 a5 43. Kd2 Bf5 44. c3 a4
-45. Rh5 Be4 46. Re5 f5 47. Re6 f3 48. Ke1 Nf4 49. Rb6 Nd3+
-50. Kf1 Nxb2 0-1
-
 [Event "Canadian Open"]
 [Site "Ottawa CAN"]
 [Date "2007.07.14"]
